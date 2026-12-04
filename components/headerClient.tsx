@@ -26,7 +26,7 @@ const links = [
     },
     {
         name:"lookbooks",
-        link:"/",
+        link:"/lookbook",
         icon:"/images/sidebar/heart_icon_transparent2.webp"
     },
     {
@@ -41,7 +41,7 @@ const links = [
     },
     {
         name:"contact",
-        link:"/",
+        link:"/contact_us",
         icon:"/images/sidebar/envelope_icon_transparent2.webp"
     }
 ]
