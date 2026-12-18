@@ -35,11 +35,11 @@ const shoplinks = [
 const infoLinks = [
     {
         title: "shipping + returns",
-        link:"#"
+        link:"/shipping-returns"
     },
     {
         title: "sizing",
-        link:"#"
+        link:"/size-guide"
     },
     {
         title: "faq",
