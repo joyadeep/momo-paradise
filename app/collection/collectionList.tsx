@@ -1,5 +1,6 @@
 "use client"
 
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -38,7 +39,8 @@ const CollectionList = ({ collection }: IProps) => {
   };
 
   return (
-    <div>
+    <div className="flex items-center">
+      <Label className="capitalize text-[#0A7931] text-sm font-semibold pr-2">Collection:</Label>
       <Select value={selectedValue} onValueChange={handleValueChange}>
         <SelectTrigger className='w-32 capitalize'>
           <SelectValue placeholder="All Collections" className='no-underline' />

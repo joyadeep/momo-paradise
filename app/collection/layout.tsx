@@ -21,12 +21,12 @@ const layout = async({
      const collection = await getAllProductTypes()
   return (
      <div className='px-5 md:px-10 lg:px-52 py-10 flex flex-col gap-7'>
-        <section className=" w-full lg:w-32">
             <Suspense fallback={null}>
+        <section className=" w-full lg:w-32 flex gap-5">
               <CategoriesList collection={categories}/>
               <CollectionList collection={collection} />
-            </Suspense>
         </section>
+            </Suspense>
         <section className='flex-1'>
             {children}
         </section>

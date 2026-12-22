@@ -54,8 +54,11 @@ async function fetchProducts(query?: string, first = 10): Promise<Product[]> {
 
 
 
-export function getAllProducts() {
-  return fetchProducts();
+export function getAllProducts(type?: string) {
+  const trimmedType = type?.trim();
+  const escapedType = trimmedType?.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  const query = escapedType ? `product_type:"${escapedType}"` : undefined;
+  return fetchProducts(query);
 }
 
 // export function getNewProducts() {

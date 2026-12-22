@@ -16,12 +16,17 @@ function mapProduct(node: ShopifyProduct): Product {
   };
 }
 
+type CollectionProductNode = ShopifyProduct & {
+  productType?: string;
+};
+
 const PRODUCT_FIELDS = `
   id
   title
   handle
   description
   tags
+  productType
   category { id name }
   variants(first: 1) {
     edges { node { id price { amount currencyCode } } }
@@ -38,39 +43,76 @@ const PRODUCT_FIELDS = `
   }
 `
 
-async function fetchProductsByCollection(
-  handle: string,
-  first = 10
-): Promise<Product[]> {
-  const data = await shopifyFetch<{
-    collection: {
-      products: {
-        edges: Array<{ node: ShopifyProduct }>;
-      };
-    } | null;
-  }>({
-    query: /* GraphQL */ `
-      query getCollectionProducts($handle: String!, $first: Int!) {
-        collection(handle: $handle) {
-          products(first: $first) {
-            edges {
-              node {
-                ${PRODUCT_FIELDS}
-              }
-            }
+const COLLECTION_QUERY = /* GraphQL */ `
+  query getCollectionProducts($handle: String!, $first: Int!, $after: String) {
+    collection(handle: $handle) {
+      products(first: $first, after: $after) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        edges {
+          node {
+            ${PRODUCT_FIELDS}
           }
         }
       }
-    `,
-    variables: {
-      handle,
-      first,
-    },
-  });
+    }
+  }
+`;
 
-  return data.collection
-    ? unwrapEdges(data.collection.products).map(mapProduct)
-    : [];
+async function fetchProductsByCollection(
+  handle: string,
+  type?: string,
+  first = 10
+): Promise<Product[]> {
+  const normalizedType = type?.trim().toLowerCase();
+  const pageSize = normalizedType ? 50 : first;
+  const matched: Product[] = [];
+  let after: string | undefined;
+  let hasNextPage = true;
+
+  while (hasNextPage && matched.length < first) {
+    const data: {
+      collection: {
+        products: {
+          pageInfo: { hasNextPage: boolean; endCursor: string | null };
+          edges: Array<{ node: CollectionProductNode }>;
+        };
+      } | null;
+    } = await shopifyFetch({
+      query: COLLECTION_QUERY,
+      variables: {
+        handle,
+        first: pageSize,
+        after,
+      },
+    });
+
+    if (!data.collection) {
+      return [];
+    }
+
+    const nodes = unwrapEdges(data.collection.products);
+    const filtered = normalizedType
+      ? nodes.filter(
+          (node) => node.productType?.trim().toLowerCase() === normalizedType
+        )
+      : nodes;
+
+    for (const node of filtered) {
+      matched.push(mapProduct(node));
+      if (matched.length >= first) break;
+    }
+
+    if (!normalizedType) break;
+
+    hasNextPage = data.collection.products.pageInfo.hasNextPage;
+    after = data.collection.products.pageInfo.endCursor ?? undefined;
+    if (!after) break;
+  }
+
+  return matched;
 }
 
 
@@ -78,6 +120,6 @@ export function getNewProducts(){
     return fetchProductsByCollection("new");
 }
 
-export function getProductsByCollection(handle: string) {
-  return fetchProductsByCollection(handle);
+export function getProductsByCollection(handle: string, type?: string) {
+  return fetchProductsByCollection(handle, type);
 }

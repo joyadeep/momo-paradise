@@ -1,11 +1,31 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { getProductsByCollection } from '@/lib/graphql/queries/productByCollectionQuery'
+import { ShoppingBag } from 'lucide-react';
 import Image from 'next/image'
 import Link from 'next/link'
 
-const page = async({params}:{params:Promise<{handle:string}>}) => {
-    const {handle} = await params;
-    const products = await getProductsByCollection(handle)
+type Props = {
+  params: Promise<{ handle: string }>;
+  searchParams: Promise<{ type?: string | string[] }>;
+};
+
+const page = async ({ params, searchParams }: Props) => {
+  const { handle } = await params;
+  const { type } = await searchParams;
+  const selectedType = Array.isArray(type) ? type[0] : type;
+  const products = await getProductsByCollection(handle, selectedType);
+
+  if (!products?.length) {
+    return (
+      <div className="text-green-800 flex flex-col items-center justify-center gap-2">
+        <ShoppingBag size={48} className='text-center' strokeWidth={1.5}/>
+        <p>
+          No products found{selectedType ? ` for "${selectedType}"` : ""}.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5'>
         {
