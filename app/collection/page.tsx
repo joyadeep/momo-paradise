@@ -20,7 +20,7 @@ const page = async() => {
                           className="object-cover"
                         />
                       </div>
-                      <h3 className='text-green-800 mt-4 mb-2'>{product?.title}</h3>
+                      <h3 className='text-green-800 mt-4 mb-1'>{product?.title}</h3>
                       <h5 className='text-green-800'>{`${product?.price?.currencyCode} ${product?.price?.amount}`}</h5>
                   </CardContent>
               </Card>

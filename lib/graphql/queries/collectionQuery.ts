@@ -27,3 +27,20 @@ export async function getAllCategories(first = 20): Promise<CategorySummary[]> {
 
   return data.collections.edges.map((edge) => edge.node);
 }
+
+export async function getAllProductTypes(first = 50): Promise<string[]> {
+  const data = await shopifyFetch<{
+    productTypes: { nodes: string[] };
+  }>({
+    query: /* GraphQL */ `
+      query getProductTypes($first: Int!) {
+        productTypes(first: $first) {
+          nodes
+        }
+      }
+    `,
+    variables: { first },
+  });
+
+  return data.productTypes.nodes.filter(Boolean);
+}

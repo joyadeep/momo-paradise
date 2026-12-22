@@ -1,6 +1,7 @@
-import { getAllCategories } from '@/lib/graphql/queries/collectionQuery';
-import CollectionList from './collectionList'
+import { getAllCategories, getAllProductTypes } from '@/lib/graphql/queries/collectionQuery';
 import { Metadata } from 'next';
+import CategoriesList from './categoriesList';
+import CollectionList from './collectionList';
 
 
 export const metadata : Metadata = {
@@ -15,11 +16,13 @@ const layout = async({
 }: Readonly<{
   children: React.ReactNode;
 }>) => {
-     const collection = await getAllCategories();
+     const categories = await getAllCategories();
+     const collection = await getAllProductTypes()
   return (
      <div className='px-5 md:px-10 lg:px-52 py-10 flex flex-col gap-7'>
         <section className=" w-full lg:w-32">
-            <CollectionList collection={collection}/>
+            <CategoriesList collection={categories}/>
+            <CollectionList collection={collection} />
         </section>
         <section className='flex-1'>
             {children}

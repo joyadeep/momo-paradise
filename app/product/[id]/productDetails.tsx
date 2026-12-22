@@ -13,6 +13,13 @@ type Props = {
 
 const ProductDetails = ({data}: Props) => {
   const [selectedVariant, setSelectedVariant] = useState(data?.variants[0] ?? null)
+  const hasSizeOption = data?.variants?.some((variant) =>
+  variant.selectedOptions.some(
+    (option) =>
+      option.name.toLowerCase() === "size" &&
+      option.value.toLowerCase() !== "default title"
+  )
+);
   return (
     <section className='w-full font-lora text-[#353230] '>
         <h1 className=' uppercase text-lg lg:text-3xl'>{data?.title}</h1>
@@ -21,7 +28,7 @@ const ProductDetails = ({data}: Props) => {
             <Image src="/images/logo.webp" alt="logo" width={48} height={48} className='size-10 rounded-full overflow-hidden object-contain' />
             <p className='uppercase font-medium'>sunday stripe</p>
         </div>
-         <Sizes sizes={data?.variants ?? []} selectedVariant={selectedVariant} onChange={setSelectedVariant}/>
+         {hasSizeOption && <Sizes sizes={data?.variants ?? []} selectedVariant={selectedVariant} onChange={setSelectedVariant}/>}
           <div className='flex flex-col items-center justify-center'>
             <AddToCartButton variantId={selectedVariant?.id ?? ""} product={data} size={selectedVariant?.title ?? ""}  />
          <p className='uppercase text-xs px-5 text-center w-fit pt-3 pb-6 font-roboto-mono'>
