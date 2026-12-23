@@ -1,50 +1,53 @@
 "use client"
-import { Button } from '@/components/ui/button'
+
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CategorySummary } from '@/lib/graphql/types/collectionTypes'
-import { cn } from '@/lib/utils'
-import Link from 'next/link'
-import { useParams, useSearchParams } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+
+const ALL_CATEGORIES = "all";
 
 const CategoriesList = ({ collection }: { collection: CategorySummary[] }) => {
   const params = useParams<{ handle?: string }>();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const type = searchParams.get("type");
 
   const slug = params.handle;
-  const itemFormat = (collection ?? []).map((item) => ({
-    label: item.title,
-    value: item.handle,
-  }));
-  const items = [{ label: "All", value: "" }, ...itemFormat];
+  const items = [
+    { label: "All Categories", value: ALL_CATEGORIES },
+    ...(collection ?? []).map((item) => ({
+      label: item.title,
+      value: item.handle,
+    })),
+  ];
+
+  const matchedCategory = slug
+    ? (collection ?? []).find((item) => item.handle.toLowerCase() === slug.toLowerCase())?.handle
+    : undefined;
+  const selectedValue = matchedCategory ?? ALL_CATEGORIES;
+
+  const handleValueChange = (value: string) => {
+    const basePath = !value || value === ALL_CATEGORIES ? "/collection" : `/collection/${value}`;
+    const query = type ? `?${new URLSearchParams({ type }).toString()}` : "";
+    router.push(`${basePath}${query}`);
+  };
 
   return (
-    <div className='flex items-center'>
-      <h5 className='text-[#0A7931] text-sm font-semibold pr-2'>Categories:</h5>
-      <div className='flex items-center gap-1'>
-        {items.map((item) => {
-          const isAll = !item.value || item.value === "all";
-          const isActive = isAll ? !slug || slug === "all" : slug === item.value;
-          const basePath = isAll ? "/collection" : `/collection/${item.value}`;
-          const query = type ? `?${new URLSearchParams({ type }).toString()}` : "";
-          const href = `${basePath}${query}`;
-
-          return (
-            <Link key={item.value || "all"} href={href}>
-              <Button
-                size="xs"
-                className={cn(
-                  "rounded-full capitalize font-medium text-xs px-5 py-3 hover:bg-green-700 hover:text-white",
-                  isActive
-                    ? "bg-green-800 text-green-100"
-                    : "bg-green-100 text-green-800"
-                )}
-              >
-                {item.label}
-              </Button>
-            </Link>
-          );
-        })}
-      </div>
+    <div className='flex items-center justify-between md:justify-start'>
+      <Label className='capitalize text-[#0A7931] text-sm font-semibold pr-2'>Collection:</Label>
+      <Select value={selectedValue} onValueChange={handleValueChange}>
+        <SelectTrigger className='w-40 md:min-w-42 md:w-full capitalize border border-stone-300 ring-1 ring-stone-300 rounded-xl px-3'>
+          <SelectValue placeholder="All Categories" className='no-underline' />
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value} className='capitalize'>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 };

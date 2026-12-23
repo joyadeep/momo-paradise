@@ -8,6 +8,9 @@ const PRODUCT_FIELDS = /* GraphQL */ `
   handle
   tags
   category { id name }
+  collections(first: 5) {
+    edges { node { handle title } }
+  }
   variants(first: 1) {
     edges { node { id price { amount currencyCode } } }
   }
@@ -30,6 +33,7 @@ function mapProduct(node: ShopifyProduct): Product {
     handle: node.handle,
     tags: node.tags,
     category: node.category,
+    collections: node.collections ? unwrapEdges(node.collections) : [],
     price: node.variants.edges[0]?.node.price ?? null,
     images: node.media.edges
       .map((edge) => edge.node.image)

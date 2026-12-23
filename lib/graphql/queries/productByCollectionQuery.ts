@@ -9,6 +9,7 @@ function mapProduct(node: ShopifyProduct): Product {
     title: node.title,
     handle: node.handle,
     tags: node.tags,
+    collections: node.collections ? unwrapEdges(node.collections) : [],
     price: node.variants.edges[0]?.node.price ?? null,
     images: node.media.edges
       .map((edge) => edge.node.image)
@@ -28,6 +29,9 @@ const PRODUCT_FIELDS = `
   tags
   productType
   category { id name }
+  collections(first: 5) {
+    edges { node { handle title } }
+  }
   variants(first: 1) {
     edges { node { id price { amount currencyCode } } }
   }
@@ -67,7 +71,7 @@ async function fetchProductsByCollection(
   first = 10
 ): Promise<Product[]> {
   const normalizedType = type?.trim().toLowerCase();
-  const pageSize = normalizedType ? 50 : first;
+  const pageSize = normalizedType ? 30 : first;
   const matched: Product[] = [];
   let after: string | undefined;
   let hasNextPage = true;

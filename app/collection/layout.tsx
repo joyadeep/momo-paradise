@@ -22,9 +22,9 @@ const layout = async({
   return (
      <div className='px-5 md:px-10 lg:px-52 py-10 flex flex-col gap-7'>
             <Suspense fallback={null}>
-        <section className=" w-full lg:w-32 flex gap-5">
-              <CategoriesList collection={categories}/>
+        <section className=" w-full lg:w-32 flex flex-col sm:flex-row gap-5">
               <CollectionList collection={collection} />
+              <CategoriesList collection={categories}/>
         </section>
             </Suspense>
         <section className='flex-1'>
