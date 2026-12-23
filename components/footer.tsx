@@ -12,23 +12,23 @@ const shoplinks = [
     },
     {
         title: "best sellers",
-        link:"#"
+        link:"/collection/best-selling"
     },
     {
         title: "clothing",
-        link:"#"
+        link:"/collection?type=clothing"
     },
     {
         title: "bags",
-        link:"#"
+        link:"/collection?type=bags"
     },
     {
         title: "accessories",
-        link:"#"
+        link:"/collection?type=accessories"
     },
     {
         title: "sale",
-        link:"#"
+        link:"/collection/sale"
     },
 ]
 
