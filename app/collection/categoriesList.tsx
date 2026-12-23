@@ -15,7 +15,7 @@ const CategoriesList = ({ collection }: { collection: CategorySummary[] }) => {
 
   const slug = params.handle;
   const items = [
-    { label: "All Categories", value: ALL_CATEGORIES },
+    { label: "All Collections", value: ALL_CATEGORIES },
     ...(collection ?? []).map((item) => ({
       label: item.title,
       value: item.handle,
