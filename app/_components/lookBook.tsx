@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { MoveRight } from "lucide-react"
 import Image from "next/image"
+import Link from "next/link"
 
 const LookBook = () => {
   return (
@@ -10,7 +11,9 @@ const LookBook = () => {
                <Image src="/images/home/11.webp" alt="lookbook text" width={1536} height={1024} className="ml-16 md:ml-12 lg:ml-0 mt-2 w-36 md:w-48 h-auto object-contain " />
             <p className="text-lg text-green-800 font-lora mt-2 mb-4">Pieces that feel like memories, made for your everyday.</p>
              <Image src="/images/home/vintage_pastel_memory_collage.webp" alt="lookbook" width={2172} height={724} className="flex-1 w-full h-auto   object-contain md:hidden" />
+            <Link href="/lookbook">
             <Button variant="link" className="w-fit p-0 text-green-800 justify-start text-base font-roboto-mono font-normal mt-3 md:mt-0 ">explore the diary <MoveRight/></Button>
+            </Link>
             </div>
         <Image src="/images/home/vintage_pastel_memory_collage.webp" alt="lookbook" width={2172} height={724} className="flex-1 h-80 md:w-full object-contain overflow-hidden hidden md:block" />
         <Image src="/images/home/9_1.webp" alt="flower" width={336} height={313} className="absolute bottom-2 right-5 pb-2 size-16 object-contain" />

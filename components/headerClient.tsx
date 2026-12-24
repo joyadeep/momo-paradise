@@ -15,13 +15,13 @@ import { Dialog, DialogContent } from "./ui/dialog"
 
 const links = [
     {
-        name:"new chapter",
+        name:"home",
         link:"/",
         icon: "/images/sidebar/star_icon_transparent2.webp"
     },
     {
-        name:"clothing",
-        link:"/",
+        name:"collection",
+        link:"/collection",
         icon:"/images/sidebar/flower_icon_transparent2.webp"
     },
     {

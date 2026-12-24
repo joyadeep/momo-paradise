@@ -42,16 +42,8 @@ const infoLinks = [
         link:"/size-guide"
     },
     {
-        title: "faq",
-        link:"#"
-    },
-    {
         title: "about us",
         link:"/about"
-    },
-    {
-        title: "journal",
-        link:"#"
     }
 ]
 
@@ -66,7 +58,7 @@ const accountLinks = [
     },
     {
         title: "wishlist",
-        link:"#"
+        link:"/cart"
     }
 ]
 

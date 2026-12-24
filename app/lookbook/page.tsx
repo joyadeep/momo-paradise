@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
 import { MoveRight } from "lucide-react"
 import Image from "next/image"
 
@@ -16,7 +17,19 @@ const page = () => {
      </section>
      <section className="relative  flex-1 min-h-80 md:min-h-96 lg:min-h-128">
       <Image src="/images/lookbook/photocollege.webp" alt="heart" width={4096} height={3397} className="absolute  top-0 xl:left-20 w-auto h-72 md:h-120  object-contain " />
-      <Button className="z-50 absolute bottom-0 font-roboto-mono right-0 lg:right-0 xl:right-0 hover:bg-transparent font-normal text-base hover:underline hover:transform hover:scale-105" variant="ghost">view all lookbook <MoveRight size={48}/></Button>
+      {/* <Button className="z-50 absolute bottom-0 font-roboto-mono right-0 lg:right-0 xl:right-0 hover:bg-transparent font-normal text-base " variant="ghost">view all lookbook <MoveRight size={48}/></Button> */}
+      <Dialog>
+        <DialogTrigger>
+           <Button className="z-50 absolute bottom-0 font-roboto-mono right-0 lg:right-0 xl:right-0 hover:bg-transparent font-normal text-base " variant="ghost">view all lookbook <MoveRight size={48}/></Button>
+           </DialogTrigger>
+           <DialogContent className="bg-amber-50 text-base">
+            <h1 className="text-center font-semibold text-3xl">Coming Soon!</h1>
+            <div className="text-center">
+              <p>We&apos;re putting the finishing touches on this little corner of our paradise.</p>
+            <p>Something lovely is on its way.</p>
+            </div>
+           </DialogContent>
+      </Dialog>
      </section>
     </div>
   )

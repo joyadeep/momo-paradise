@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { MoveRight } from "lucide-react"
 import Image from "next/image"
+import Link from "next/link"
 
 const FeaturedCollection = () => {
   return (
@@ -12,7 +13,9 @@ const FeaturedCollection = () => {
             </div>
             <p className="text-lg text-green-800 font-lora">Timeless pieces in soft tones, made to be loved for years.</p>
             <Image src="/images/home/vintage_lace_dress_polaroid_collage.webp" alt="lookbook" width={2109} height={746} className="w-full h-auto object-contain block md:hidden" />
+            <Link href="/collection/featured">
             <Button variant="link" className="w-fit p-0 text-green-800 justify-start text-base font-roboto-mono font-normal ">discover more <MoveRight/></Button>
+            </Link>
             {/* <Link href={"#"} className="flex gap-2 align-center">expolore the diary <MoveRight/> </Link> */}
         </div>
         <Image src="/images/home/vintage_lace_dress_polaroid_collage.webp" alt="lookbook" width={2109} height={746} className="flex-1 h-80 md:w-full overflow-hidden object-contain hidden md:block" />

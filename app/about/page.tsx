@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button'
-import { ArrowRight } from 'lucide-react'
+// import { Button } from '@/components/ui/button'
+// import { ArrowRight } from 'lucide-react'
 import { Metadata } from 'next'
 import Image from 'next/image'
 
@@ -37,7 +37,7 @@ const About = () => {
                 We design clothes with heart, inspired by slow days, cozy cafes, and all the beautiful little things in between.
             </p>
             <p className='pt-6'>Thank you for being part of our little paradise ⁠♡ </p>
-            <Button className='bg-[#842C3A] hover:bg-[#842C3A] mt-5'>Our story <ArrowRight/> </Button>
+            {/* <Button className='bg-[#842C3A] hover:bg-[#842C3A] mt-5'>Our story <ArrowRight/> </Button> */}
         <section className='lg:absolute lg:bottom-0 lg:left-0 mt-5  font-roboto-mono font-normal lg:text-lg text-center grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-10 md:w-3xl items-center uppercase  '>
         <div>
             <Image src="/images/about/flower.webp" alt="flower" width={262} height={297} className="size-12 mx-auto  object-contain" />
