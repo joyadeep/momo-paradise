@@ -16,7 +16,7 @@ const ProductContainer = ({productDetail}: Props) => {
   const images = productDetail?.images ?? []
   return (
      <>
-    <div className='grid grid-cols-1  md:grid-cols-[3fr_1fr] lg:grid-cols-[2fr_1fr_1fr] px-2 md:px-10 gap-5 pb-16 pt-7'>
+    <div className='grid grid-cols-1  md:grid-cols-[3fr_1fr] lg:grid-cols-[2fr_1fr] px-2 md:px-10 gap-5 pb-16 pt-7 lg:w-4/5 lg:mx-auto'>
       <section className='grid grid-cols-[1fr_3fr] sm:grid-cols-[1fr_4fr] md:grid-cols-[1fr_3fr] lg:grid-cols-[1fr_2fr] gap-5'>
        <div className='flex flex-col gap-3'>
         {images?.map((image,i) => (
@@ -26,7 +26,7 @@ const ProductContainer = ({productDetail}: Props) => {
                 ))}
        </div>
         {images[active] && (
-          <div className="relative h-96 sm:h-full sm:max-h-160 md:h-full md:max-h-150 sticky top-5">
+          <div className="relative h-96 sm:h-full sm:max-h-160 md:h-full md:max-h-175 sticky top-5">
             <ProductBadges product={productDetail} />
             <Image src={images[active].url} alt={images[active]?.altText ?? images[active].url} width={700} height={700} className="w-full h-full object-cover" />
           </div>
@@ -35,9 +35,9 @@ const ProductContainer = ({productDetail}: Props) => {
       <section>
         <ProductDetails data={productDetail}/>
       </section>
-      <section>
+      {/* <section>
         <AboutFabric/>
-      </section>
+      </section> */}
     </div>
    </>
   )
