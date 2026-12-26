@@ -1,4 +1,5 @@
 import { shopifyFetch } from "@/lib/shopifyFetch";
+import { unwrapEdges } from "@/lib/unwrapEdges";
 import { ProductDetail, ShopifyProductDetail } from "../types/productDetailType";
 
 
@@ -10,6 +11,7 @@ function mapProductDetail(node: ShopifyProductDetail): ProductDetail {
     descriptionHtml: node.descriptionHtml,
     tags: node.tags,
     category: node.category,
+    collections: node.collections ? unwrapEdges(node.collections) : [],
     price: node.variants.edges[0]?.node.price ?? null,
     variants: node.variants.edges.map((edge) => edge.node),
     images: node.media.edges
@@ -31,6 +33,14 @@ export async function getProductByHandle(handle: string): Promise<ProductDetail 
           category {
             id
             name
+          }
+          collections(first: 5) {
+            edges {
+              node {
+                handle
+                title
+              }
+            }
           }
           variants(first: 25) {
             edges {

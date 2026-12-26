@@ -1,3 +1,5 @@
+import type { ProductCollectionRef } from "./productTypes";
+
 export type ShopifyProductDetail = {
   id: string;
   title: string;
@@ -5,6 +7,7 @@ export type ShopifyProductDetail = {
   descriptionHtml: string;
   tags: string[];
   category: { id: string; name: string } | null;
+  collections?: { edges: Array<{ node: ProductCollectionRef }> };
   variants: {
     edges: Array<{
       node: {
@@ -35,6 +38,7 @@ export type ProductDetail = {
   descriptionHtml: string;
   tags: string[];
   category: { id: string; name: string } | null;
+  collections?: ProductCollectionRef[];
   price: { amount: string; currencyCode: string } | null;
   variants: Array<{
     id: string;

@@ -1,4 +1,5 @@
 "use client"
+import { ProductBadges } from '@/components/productBadges'
 import { ProductDetail } from '@/lib/graphql/types/productDetailType'
 import { useState } from 'react'
 import Image from 'next/image'
@@ -24,7 +25,12 @@ const ProductContainer = ({productDetail}: Props) => {
                     </div>
                 ))}
        </div>
-        <Image src={images[active].url} alt={images[active]?.altText ?? images[active].url} width={700} height={700} className="w-full h-96 sm:h-full sm:max-h-160 md:h-full md:max-h-150 object-cover sticky top-5" />
+        {images[active] && (
+          <div className="relative h-96 sm:h-full sm:max-h-160 md:h-full md:max-h-150 sticky top-5">
+            <ProductBadges product={productDetail} />
+            <Image src={images[active].url} alt={images[active]?.altText ?? images[active].url} width={700} height={700} className="w-full h-full object-cover" />
+          </div>
+        )}
       </section>
       <section>
         <ProductDetails data={productDetail}/>
