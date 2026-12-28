@@ -48,7 +48,7 @@ const NewListCarousel = ({items}: Props) => {
          ))}
       </CarouselContent>
       <CarouselPrevious variant="ghost" />
-      <CarouselNext variant="ghost" />
+      <CarouselNext variant="ghost" className="hidden lg:block" />
     </Carousel>
     </div>
   )
