@@ -3,6 +3,7 @@
 // import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
+import { formatPriceRange } from "@/lib/formatMoney";
 import { Product } from "@/lib/graphql/types/productByCollectionTypes";
 // import { ChevronLeft } from "lucide-react";
 import Image from "next/image";
@@ -38,7 +39,7 @@ const NewListCarousel = ({items}: Props) => {
                          />
                        </div>
                        <h3 className='text-green-800 mt-4 mb-1 capitalize'>{product?.title}</h3>
-                       <h5 className='text-green-800 '>{product?.price?.currencyCode} {product?.price?.amount}</h5>
+                       <h5 className='text-green-800 '>{formatPriceRange(product?.priceRange, product?.price)}</h5>
                    </CardContent>
                </Card>
              </Link>

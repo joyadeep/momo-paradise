@@ -57,7 +57,7 @@ const CartList = ({products,setCart}:Props) => {
                                         <SizeSelect line={product} disabled={isPending} onSizeChange={(newId)=> handleSizeChange(product.id,newId) } /></div></div>
                                 </div>
                                <div className='flex justify-between'>
-                                <p className='font-bold mt-1'>{(Number(product.merchandise.price.amount) * product.quantity).toFixed(1)} {product.merchandise.price.currencyCode}</p>
+                                <p className='font-bold mt-1'>{product.merchandise.price.currencyCode} {(Number(product.merchandise.price.amount) * product.quantity).toFixed(1)}</p>
                                  <Counter
                                     quantity={product.quantity}
                                     disabled={isPending}

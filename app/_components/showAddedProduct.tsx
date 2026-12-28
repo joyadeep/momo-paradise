@@ -6,14 +6,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { X } from "lucide-react";
 
 interface IProps {
-  product: ProductDetail|null,
-  open: boolean,
-  setOpen: ()=> void,
-  size:string
+  product: ProductDetail | null;
+  open: boolean;
+  setOpen: () => void;
+  size: string;
+  variantId?: string;
 }
 
-export function ShowAddedProduct({product,open=false,size,setOpen}:IProps) {
-  
+export function ShowAddedProduct({ product, open = false, size, variantId, setOpen }: IProps) {
+  const displayPrice =
+    product?.variants.find((variant) => variant.id === variantId)?.price ??
+    product?.price;
+
   return (
     open && (
       <Card className="fixed z-50 top-0 left-1/2 -translate-x-1/2 rounded-lg w-full md:w-full md:max-w-125 p-0 shadow-2xl" >
@@ -27,7 +31,9 @@ export function ShowAddedProduct({product,open=false,size,setOpen}:IProps) {
           <div className="flex flex-col gap-3 w-full">
             <p>{product?.title}</p>
             <p>Size : {size}</p>
-            <p className="font-semibold flex-1">{`${product?.price?.currencyCode} ${product?.price?.amount}`}</p>
+            {displayPrice && (
+              <p className="font-semibold flex-1">{`${displayPrice.currencyCode} ${displayPrice.amount}`}</p>
+            )}
             <Link href="/cart"><Button className="bg-[#F0CCC6] hover:bg-[#F0CCC6] w-full font-roboto-mono text-[#776A6B]">Go to Cart</Button></Link>
           </div>
         </div>

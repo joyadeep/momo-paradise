@@ -11,6 +11,10 @@ const PRODUCT_FIELDS = /* GraphQL */ `
   collections(first: 5) {
     edges { node { handle title } }
   }
+  priceRange {
+    minVariantPrice { amount currencyCode }
+    maxVariantPrice { amount currencyCode }
+  }
   variants(first: 1) {
     edges { node { id price { amount currencyCode } } }
   }
@@ -35,6 +39,7 @@ function mapProduct(node: ShopifyProduct): Product {
     category: node.category,
     collections: node.collections ? unwrapEdges(node.collections) : [],
     price: node.variants.edges[0]?.node.price ?? null,
+    priceRange: node.priceRange ?? null,
     images: node.media.edges
       .map((edge) => edge.node.image)
       .filter((img): img is { url: string; altText: string | null } => !!img),

@@ -22,6 +22,7 @@ export function AddToCartButton({
   const [showAddedProduct, setShowAddedProduct] = useState(false);
 
   useEffect(()=>{
+    if (!showAddedProduct) return;
     const autoClose = setTimeout(() => {
       setShowAddedProduct(false);
     },5000);
@@ -56,7 +57,13 @@ export function AddToCartButton({
     >
       {!availableForSale ? "Sold out" : isPending ? "Adding..." : "Add to cart"}
     </Button>
-    <ShowAddedProduct open={showAddedProduct} setOpen={changeShowAddedProduct} product={product} size={size}/>
+    <ShowAddedProduct
+      open={showAddedProduct}
+      setOpen={changeShowAddedProduct}
+      product={product}
+      size={size}
+      variantId={variantId}
+    />
     </>
   );
 }

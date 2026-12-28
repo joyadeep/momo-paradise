@@ -1,3 +1,4 @@
+import type { PriceRange } from "@/lib/formatMoney";
 import type { ProductCollectionRef } from "./productTypes";
 
 export type Product = {
@@ -7,6 +8,7 @@ export type Product = {
   tags: string[];
   collections?: ProductCollectionRef[];
   price: { amount: string; currencyCode: string } | null;
+  priceRange?: PriceRange | null;
   images: Array<{ url: string; altText: string | null }>;
 };
 

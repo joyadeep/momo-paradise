@@ -1,5 +1,6 @@
 import { ProductBadges } from "@/components/productBadges";
 import { Card, CardContent } from "@/components/ui/card";
+import { formatPriceRange, type PriceRange } from "@/lib/formatMoney";
 import { ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +12,7 @@ export type ProductCardItem = {
   tags: string[];
   collections?: Array<{ handle: string; title: string }>;
   price: { amount: string; currencyCode: string } | null;
+  priceRange?: PriceRange | null;
   images: Array<{ url: string; altText: string | null }>;
 };
 
@@ -35,6 +37,7 @@ const ProductGrid = ({
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
       {products.map((product) => {
         const image = product.images[0];
+        const priceLabel = formatPriceRange(product.priceRange, product.price);
 
         return (
           <Link href={`/product/${product.handle}`} key={product.id}>
@@ -52,11 +55,7 @@ const ProductGrid = ({
                   )}
                 </div>
                 <h3 className="text-green-800 mt-4 mb-1">{product.title}</h3>
-                {product.price && (
-                  <h5 className="text-green-800">
-                    {`${product.price.currencyCode} ${product.price.amount}`}
-                  </h5>
-                )}
+                {priceLabel && <h5 className="text-green-800">{priceLabel}</h5>}
               </CardContent>
             </Card>
           </Link>
