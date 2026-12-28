@@ -12,7 +12,13 @@ type Props = {
 }
 
 const ProductDetails = ({data}: Props) => {
-  const [selectedVariant, setSelectedVariant] = useState(data?.variants[0] ?? null)
+  console.log("product details =",data);
+  const [selectedVariant, setSelectedVariant] = useState(
+    () =>
+      data?.variants.find((variant) => variant.availableForSale) ??
+      data?.variants[0] ??
+      null
+  )
   const hasSizeOption = data?.variants?.some((variant) =>
   variant.selectedOptions.some(
     (option) =>
@@ -30,7 +36,12 @@ const ProductDetails = ({data}: Props) => {
         </div>
          {hasSizeOption && <Sizes sizes={data?.variants ?? []} selectedVariant={selectedVariant} onChange={setSelectedVariant}/>}
           <div className='flex flex-col items-center justify-center'>
-            <AddToCartButton variantId={selectedVariant?.id ?? ""} product={data} size={selectedVariant?.title ?? ""}  />
+            <AddToCartButton
+              variantId={selectedVariant?.id ?? ""}
+              product={data}
+              size={selectedVariant?.title ?? ""}
+              availableForSale={selectedVariant?.availableForSale ?? false}
+            />
          <p className='uppercase text-xs px-5 text-center w-fit pt-3 pb-6 font-roboto-mono'>
           pay in 4 x $49.75 usd <br /> with klarna or afterpay
          </p>

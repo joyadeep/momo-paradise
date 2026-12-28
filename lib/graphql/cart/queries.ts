@@ -24,3 +24,23 @@ export async function getCart(cartId: string): Promise<Cart | null> {
     lines: data.cart.lines.edges.map((edge) => edge.node),
   };
 }
+
+/** Checks whether a Shopify product variant is currently available for sale. */
+export async function isVariantAvailable(variantId: string): Promise<boolean> {
+  const data = await shopifyFetch<{
+    node: { availableForSale?: boolean } | null;
+  }>({
+    query: /* GraphQL */ `
+      query getVariantAvailability($id: ID!) {
+        node(id: $id) {
+          ... on ProductVariant {
+            availableForSale
+          }
+        }
+      }
+    `,
+    variables: { id: variantId },
+  });
+
+  return Boolean(data.node?.availableForSale);
+}

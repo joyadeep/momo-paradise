@@ -26,10 +26,10 @@ const Sizes = ({sizes,selectedVariant,onChange}:Props) => {
     <div className='py-4 font-roboto-mono'>
         <ToggleGroup
       type="single"
-      defaultValue={selectedVariant?.id}
+      value={selectedVariant?.id ?? ""}
       onValueChange={(value) => {
          const variant = sizes.find((v) => v.id === value);
-    if (variant) {
+    if (variant && variant.availableForSale) {
       onChange(variant);
     }
   }}
@@ -39,6 +39,7 @@ const Sizes = ({sizes,selectedVariant,onChange}:Props) => {
         <ToggleGroupItem
           key={size?.id}
           value={size?.id}
+          disabled={!size?.availableForSale}
           aria-label={size?.title}
           className="
             h-12 w-12 rounded-full
@@ -48,6 +49,9 @@ const Sizes = ({sizes,selectedVariant,onChange}:Props) => {
             text-[#776A6B]
             hover:bg-muted
             text-xs
+            disabled:opacity-40
+            disabled:line-through
+            disabled:cursor-not-allowed
           "
         >
           {size?.title}

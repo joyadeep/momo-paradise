@@ -7,7 +7,17 @@ import { ProductDetail } from "@/lib/graphql/types/productDetailType";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
-export function AddToCartButton({ variantId,product,size }: { variantId: string,product:ProductDetail|null,size:string }) {
+export function AddToCartButton({
+  variantId,
+  product,
+  size,
+  availableForSale,
+}: {
+  variantId: string;
+  product: ProductDetail | null;
+  size: string;
+  availableForSale: boolean;
+}) {
   const [isPending, startTransition] = useTransition();
   const [showAddedProduct, setShowAddedProduct] = useState(false);
 
@@ -24,6 +34,7 @@ export function AddToCartButton({ variantId,product,size }: { variantId: string,
   };
 
    const handleClick = () => {
+    if (!availableForSale || !variantId) return;
     startTransition(async () => {
       try {
         await addItemToCart(variantId, 1);
@@ -39,11 +50,11 @@ export function AddToCartButton({ variantId,product,size }: { variantId: string,
   return (
     <>
     <Button
-    className='w-full lg:w-72 bg-[#F0CCC6] hover:bg-[#F0CCC6] text-[#776A6B] border border-[#776A6B] px-20 font-roboto-mono'
-      disabled={isPending}
+    className='w-full lg:w-72 bg-[#F0CCC6] hover:bg-[#F0CCC6] text-[#776A6B] border border-[#776A6B] px-20 font-roboto-mono disabled:opacity-50 disabled:cursor-not-allowed'
+      disabled={isPending || !variantId || !availableForSale}
       onClick={handleClick}
     >
-      {isPending ? "Adding..." : "Add to cart"}
+      {!availableForSale ? "Sold out" : isPending ? "Adding..." : "Add to cart"}
     </Button>
     <ShowAddedProduct open={showAddedProduct} setOpen={changeShowAddedProduct} product={product} size={size}/>
     </>

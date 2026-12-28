@@ -2,12 +2,19 @@
 
 import { cookies } from "next/headers";
 import { createCart, addToCart, removeCartLine, updateCartLine } from "./mutations";
-import { getCart } from "./queries";
+import { getCart, isVariantAvailable } from "./queries";
 import { revalidatePath } from "next/cache";
 
 const CART_COOKIE = "cartId";
 
+async function ensureVariantAvailable(variantId: string) {
+  if (!variantId || !(await isVariantAvailable(variantId))) {
+    throw new Error("This item is sold out.");
+  }
+}
+
 export async function addItemToCart(variantId: string, quantity = 1) {
+  await ensureVariantAvailable(variantId);
   const cookieStore = await cookies();
   const existingCartId = cookieStore.get(CART_COOKIE)?.value;
 
@@ -54,6 +61,7 @@ export async function updateQuantity(lineId: string, quantity: number) {
 }
 
 export async function updateVariant(lineId: string, merchandiseId: string) {
+  await ensureVariantAvailable(merchandiseId);
   const cookieStore = await cookies();
   const cartId = cookieStore.get(CART_COOKIE)?.value;
   if (!cartId) throw new Error("No active cart");

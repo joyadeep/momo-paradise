@@ -13,11 +13,21 @@ function mapCart(raw: RawCart): Cart {
   };
 }
 
+type UserError = { message: string };
+
+function assertNoUserErrors(userErrors: UserError[] | undefined) {
+  if (userErrors && userErrors.length > 0) {
+    throw new Error(userErrors.map((e) => e.message).join(", "));
+  }
+}
+
 export async function createCart(
   variantId: string,
   quantity = 1
 ): Promise<Cart> {
-  const data = await shopifyFetch<{ cartCreate: { cart: RawCart } }>({
+  const data = await shopifyFetch<{
+    cartCreate: { cart: RawCart; userErrors: UserError[] };
+  }>({
     query: /* GraphQL */ `
       ${CART_FRAGMENT}
       mutation createCart($lines: [CartLineInput!]!) {
@@ -30,6 +40,7 @@ export async function createCart(
     variables: { lines: [{ merchandiseId: variantId, quantity }] },
   });
 
+  assertNoUserErrors(data.cartCreate.userErrors);
   return mapCart(data.cartCreate.cart);
 }
 
@@ -38,7 +49,9 @@ export async function addToCart(
   variantId: string,
   quantity = 1
 ): Promise<Cart> {
-  const data = await shopifyFetch<{ cartLinesAdd: { cart: RawCart } }>({
+  const data = await shopifyFetch<{
+    cartLinesAdd: { cart: RawCart; userErrors: UserError[] };
+  }>({
     query: /* GraphQL */ `
       ${CART_FRAGMENT}
       mutation addToCart($cartId: ID!, $lines: [CartLineInput!]!) {
@@ -51,6 +64,7 @@ export async function addToCart(
     variables: { cartId, lines: [{ merchandiseId: variantId, quantity }] },
   });
 
+  assertNoUserErrors(data.cartLinesAdd.userErrors);
   return mapCart(data.cartLinesAdd.cart);
 }
 
@@ -95,15 +109,15 @@ export async function updateCartLine(
     },
   });
 
-  if (data.cartLinesUpdate.userErrors.length > 0) {
-    throw new Error(data.cartLinesUpdate.userErrors.map((e) => e.message).join(", "));
-  }
+  assertNoUserErrors(data.cartLinesUpdate.userErrors);
 
   return mapCart(data.cartLinesUpdate.cart);
 }
 
 export async function removeCartLine(cartId: string, lineId: string): Promise<Cart> {
-  const data = await shopifyFetch<{ cartLinesRemove: { cart: RawCart } }>({
+  const data = await shopifyFetch<{
+    cartLinesRemove: { cart: RawCart; userErrors: UserError[] };
+  }>({
     query: /* GraphQL */ `
       ${CART_FRAGMENT}
       mutation removeCartLine($cartId: ID!, $lineIds: [ID!]!) {
@@ -116,5 +130,6 @@ export async function removeCartLine(cartId: string, lineId: string): Promise<Ca
     variables: { cartId, lineIds: [lineId] },
   });
 
+  assertNoUserErrors(data.cartLinesRemove.userErrors);
   return mapCart(data.cartLinesRemove.cart);
 }
