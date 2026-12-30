@@ -9,6 +9,7 @@ import TiktokIcon from "./icons/tiktokIcon"
 import PinterestIcon from "./icons/pinterestIcon"
 import MailIcon from "./icons/mailIcon"
 import { AuthNav } from "./header/auth-nav"
+import { HeaderCustomer } from "@/lib/shopify/customer"
 import { useState } from "react"
 import SearchBox from "./searchBox"
 import { Dialog, DialogContent } from "./ui/dialog"
@@ -48,9 +49,10 @@ const links = [
 
 interface HeaderProps {
     cart: any;
+    customer: HeaderCustomer | null;
 }
 
-const HeaderClient = ({cart}:HeaderProps) => {
+const HeaderClient = ({cart, customer}:HeaderProps) => {
     const [isSearchOpen,setIsSearchOpen] = useState(false);
     const closeSearch = () => setIsSearchOpen(false);
   return (
@@ -98,7 +100,7 @@ const HeaderClient = ({cart}:HeaderProps) => {
         </div>
         <div className="flex gap-3 items-center md:gap-7 2xl:gap-14 text-xs  md:text-sm font-roboto-mono justify-end  uppercase text-green-800 md:flex-1 ">
            <p onClick={()=> setIsSearchOpen(true)} className="cursor-pointer">search (0)</p>
-            <AuthNav/>
+            <AuthNav customer={customer}/>
             <Link href="/cart" className="relative">cart ({cart?.totalQuantity ?? 0})</Link>
         </div>
          </div>

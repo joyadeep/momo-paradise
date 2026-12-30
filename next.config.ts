@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     },
   ],
 },
+allowedDevOrigins: ['catfish-partition-matador.ngrok-free.dev']
 };
 
 export default nextConfig;

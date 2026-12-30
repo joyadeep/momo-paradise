@@ -5,7 +5,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import ProductDetails from './productDetails'
-import AboutFabric from './aboutFabric'
+// import AboutFabric from './aboutFabric'
 
 type Props = {
     productDetail: ProductDetail | null

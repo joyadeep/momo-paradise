@@ -1,12 +1,13 @@
-import { getCurrentCart } from "@/lib/graphql/cart/actions"
+import { getCurrentCart } from "@/lib/graphql/cart/actions";
+import { getCurrentCustomer } from "@/lib/shopify/customer";
 import HeaderClient from "./headerClient";
 
+const Header = async () => {
+  const [cart, customer] = await Promise.all([
+    getCurrentCart(),
+    getCurrentCustomer(),
+  ]);
+  return <HeaderClient cart={cart} customer={customer} />;
+};
 
-const Header = async() => {
-    const cart = await getCurrentCart();
-  return (
-    <HeaderClient cart={cart} />    
-  )
-}
-
-export default Header
+export default Header;

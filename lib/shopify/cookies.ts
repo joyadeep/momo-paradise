@@ -49,6 +49,35 @@ export async function saveCustomerTokens(data: {
   });
 }
 
+export interface CustomerProfileCookie {
+  name: string | null;
+  email: string | null;
+  image: string | null;
+}
+
+export async function saveCustomerProfile(
+  profile: CustomerProfileCookie,
+  maxAge = 60 * 60 * 24 * 30
+) {
+  const cookieStore = await cookies();
+  cookieStore.set("customer_profile", JSON.stringify(profile), {
+    ...cookieOptions,
+    maxAge,
+  });
+}
+
+export async function getCustomerProfile(): Promise<CustomerProfileCookie | null> {
+  const cookieStore = await cookies();
+  const raw = cookieStore.get("customer_profile")?.value;
+  if (!raw) return null;
+
+  try {
+    return JSON.parse(raw) as CustomerProfileCookie;
+  } catch {
+    return null;
+  }
+}
+
 export async function clearOAuthCookies() {
   const cookieStore = await cookies();
 

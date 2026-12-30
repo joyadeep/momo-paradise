@@ -1,4 +1,10 @@
-import { clearOAuthCookies, getOAuthCookies, saveCustomerTokens } from "@/lib/shopify/cookies";
+import {
+  clearOAuthCookies,
+  getOAuthCookies,
+  saveCustomerProfile,
+  saveCustomerTokens,
+} from "@/lib/shopify/cookies";
+import { decodeIdTokenClaims } from "@/lib/shopify/customer";
 import { NextRequest, NextResponse } from "next/server";
 
 
@@ -77,6 +83,11 @@ export async function GET(request: NextRequest) {
     refreshToken: tokens.refresh_token,
     expiresIn: tokens.expires_in,
   });
+
+  const profileClaims = decodeIdTokenClaims(tokens.id_token);
+  if (profileClaims) {
+    await saveCustomerProfile(profileClaims);
+  }
 
   await clearOAuthCookies();
 
