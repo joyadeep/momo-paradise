@@ -1,4 +1,5 @@
 import { shopifyFetch } from "@/lib/shopifyFetch";
+import type { Region } from "@/lib/regionConfig";
 import { CART_FRAGMENT } from "./fragments";
 import type { Cart, CartLine } from "./types";
 
@@ -23,45 +24,81 @@ function assertNoUserErrors(userErrors: UserError[] | undefined) {
 
 export async function createCart(
   variantId: string,
-  quantity = 1
+  quantity = 1,
+  country?: Region
 ): Promise<Cart> {
   const data = await shopifyFetch<{
     cartCreate: { cart: RawCart; userErrors: UserError[] };
   }>({
     query: /* GraphQL */ `
       ${CART_FRAGMENT}
-      mutation createCart($lines: [CartLineInput!]!) {
-        cartCreate(input: { lines: $lines }) {
+      mutation createCart($lines: [CartLineInput!]!, $buyerIdentity: CartBuyerIdentityInput, $country: CountryCode)
+      @inContext(country: $country) {
+        cartCreate(input: { lines: $lines, buyerIdentity: $buyerIdentity }) {
           cart { ...CartFields }
           userErrors { message }
         }
       }
     `,
-    variables: { lines: [{ merchandiseId: variantId, quantity }] },
+    variables: {
+      lines: [{ merchandiseId: variantId, quantity }],
+      buyerIdentity: country ? { countryCode: country } : undefined,
+      country,
+    },
   });
 
   assertNoUserErrors(data.cartCreate.userErrors);
   return mapCart(data.cartCreate.cart);
 }
 
+export async function updateCartBuyerIdentity(
+  cartId: string,
+  country: Region
+): Promise<Cart> {
+  const data = await shopifyFetch<{
+    cartBuyerIdentityUpdate: { cart: RawCart; userErrors: UserError[] };
+  }>({
+    query: /* GraphQL */ `
+      ${CART_FRAGMENT}
+      mutation updateCartBuyerIdentity($cartId: ID!, $buyerIdentity: CartBuyerIdentityInput!, $country: CountryCode)
+      @inContext(country: $country) {
+        cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+          cart { ...CartFields }
+          userErrors { message }
+        }
+      }
+    `,
+    variables: {
+      cartId,
+      buyerIdentity: { countryCode: country },
+      country,
+    },
+  });
+
+  assertNoUserErrors(data.cartBuyerIdentityUpdate.userErrors);
+  return mapCart(data.cartBuyerIdentityUpdate.cart);
+}
+
 export async function addToCart(
   cartId: string,
   variantId: string,
-  quantity = 1
+  quantity = 1,
+  country?: Region
 ): Promise<Cart> {
   const data = await shopifyFetch<{
     cartLinesAdd: { cart: RawCart; userErrors: UserError[] };
   }>({
     query: /* GraphQL */ `
       ${CART_FRAGMENT}
-      mutation addToCart($cartId: ID!, $lines: [CartLineInput!]!) {
+      mutation addToCart($cartId: ID!, $lines: [CartLineInput!]!, $country: CountryCode)
+      @inContext(country: $country) {
         cartLinesAdd(cartId: $cartId, lines: $lines) {
           cart { ...CartFields }
           userErrors { message }
         }
       }
     `,
-    variables: { cartId, lines: [{ merchandiseId: variantId, quantity }] },
+    variables: { cartId, lines: [{ merchandiseId: variantId, quantity }], country },
   });
 
   assertNoUserErrors(data.cartLinesAdd.userErrors);
@@ -91,12 +128,14 @@ export async function addToCart(
 export async function updateCartLine(
   cartId: string,
   lineId: string,
-  updates: { quantity?: number; merchandiseId?: string }
+  updates: { quantity?: number; merchandiseId?: string },
+  country?: Region
 ): Promise<Cart> {
   const data = await shopifyFetch<{ cartLinesUpdate: { cart: RawCart; userErrors: Array<{ message: string }> } }>({
     query: /* GraphQL */ `
       ${CART_FRAGMENT}
-      mutation updateCartLine($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
+      mutation updateCartLine($cartId: ID!, $lines: [CartLineUpdateInput!]!, $country: CountryCode)
+      @inContext(country: $country) {
         cartLinesUpdate(cartId: $cartId, lines: $lines) {
           cart { ...CartFields }
           userErrors { message }
@@ -106,6 +145,7 @@ export async function updateCartLine(
     variables: {
       cartId,
       lines: [{ id: lineId, ...updates }],
+      country,
     },
   });
 
@@ -114,20 +154,25 @@ export async function updateCartLine(
   return mapCart(data.cartLinesUpdate.cart);
 }
 
-export async function removeCartLine(cartId: string, lineId: string): Promise<Cart> {
+export async function removeCartLine(
+  cartId: string,
+  lineId: string,
+  country?: Region
+): Promise<Cart> {
   const data = await shopifyFetch<{
     cartLinesRemove: { cart: RawCart; userErrors: UserError[] };
   }>({
     query: /* GraphQL */ `
       ${CART_FRAGMENT}
-      mutation removeCartLine($cartId: ID!, $lineIds: [ID!]!) {
+      mutation removeCartLine($cartId: ID!, $lineIds: [ID!]!, $country: CountryCode)
+      @inContext(country: $country) {
         cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
           cart { ...CartFields }
           userErrors { message }
         }
       }
     `,
-    variables: { cartId, lineIds: [lineId] },
+    variables: { cartId, lineIds: [lineId], country },
   });
 
   assertNoUserErrors(data.cartLinesRemove.userErrors);

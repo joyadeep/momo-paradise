@@ -1,20 +1,22 @@
 import { shopifyFetch } from "@/lib/shopifyFetch";
+import type { Region } from "@/lib/regionConfig";
 import { CART_FRAGMENT } from "./fragments";
 import type { Cart, CartLine } from "./types";
 
-export async function getCart(cartId: string): Promise<Cart | null> {
+export async function getCart(cartId: string, country?: Region): Promise<Cart | null> {
   const data = await shopifyFetch<{
     cart: (Omit<Cart, "lines"> & { lines: { edges: Array<{ node: CartLine }> } }) | null;
   }>({
     query: /* GraphQL */ `
       ${CART_FRAGMENT}
-      query getCart($cartId: ID!) {
+      query getCart($cartId: ID!, $country: CountryCode)
+      @inContext(country: $country) {
         cart(id: $cartId) {
           ...CartFields
         }
       }
     `,
-    variables: { cartId },
+    variables: { cartId, country },
   });
 
   if (!data.cart) return null;

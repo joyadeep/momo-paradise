@@ -1,7 +1,14 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { createCart, addToCart, removeCartLine, updateCartLine } from "./mutations";
+import { getCurrentRegion } from "@/lib/region";
+import {
+  createCart,
+  addToCart,
+  removeCartLine,
+  updateCartLine,
+  updateCartBuyerIdentity,
+} from "./mutations";
 import { getCart, isVariantAvailable } from "./queries";
 import { revalidatePath } from "next/cache";
 
@@ -15,24 +22,25 @@ async function ensureVariantAvailable(variantId: string) {
 
 export async function addItemToCart(variantId: string, quantity = 1) {
   await ensureVariantAvailable(variantId);
-  const cookieStore = await cookies();
+  const [cookieStore, country] = await Promise.all([cookies(), getCurrentRegion()]);
   const existingCartId = cookieStore.get(CART_COOKIE)?.value;
 
   if (existingCartId) {
     // make sure the cart still exists (carts can expire after ~10 weeks of inactivity)
-    const existing = await getCart(existingCartId);
+    const existing = await getCart(existingCartId, country);
     if (existing) {
-      const cart = await addToCart(existingCartId, variantId, quantity);
+      const cart = await addToCart(existingCartId, variantId, quantity, country);
       revalidatePath("/")
       return cart;
     }
   }
 
-  const cart = await createCart(variantId, quantity);
+  const cart = await createCart(variantId, quantity, country);
   cookieStore.set(CART_COOKIE, cart.id, {
     httpOnly: true,
     secure: true,
     sameSite: "lax",
+    path: "/",
     maxAge: 60 * 60 * 24 * 30, // 30 days
   });
   revalidatePath("/")
@@ -40,41 +48,52 @@ export async function addItemToCart(variantId: string, quantity = 1) {
 }
 
 export async function getCurrentCart() {
-  const cookieStore = await cookies();
+  const [cookieStore, country] = await Promise.all([cookies(), getCurrentRegion()]);
   const cartId = cookieStore.get(CART_COOKIE)?.value;
   if (!cartId) return null;
-  return getCart(cartId);
+  const cart = await getCart(cartId, country);
+  if (!cart) return null;
+
+  const expectedCurrency = country === "NP" ? "NPR" : "EUR";
+  if (cart.cost?.totalAmount?.currencyCode && cart.cost.totalAmount.currencyCode !== expectedCurrency) {
+    try {
+      return await updateCartBuyerIdentity(cartId, country);
+    } catch {
+      return cart;
+    }
+  }
+  return cart;
 }
 
 export async function updateQuantity(lineId: string, quantity: number) {
-  const cookieStore = await cookies();
+  const [cookieStore, country] = await Promise.all([cookies(), getCurrentRegion()]);
   const cartId = cookieStore.get(CART_COOKIE)?.value;
   if (!cartId) throw new Error("No active cart");
 
   if (quantity <= 0) {
     revalidatePath("/");
-    return removeCartLine(cartId, lineId);
+    return removeCartLine(cartId, lineId, country);
   }
-  const result = updateCartLine(cartId, lineId, { quantity });
+  const result = updateCartLine(cartId, lineId, { quantity }, country);
   revalidatePath("/");
   return result;
 }
 
 export async function updateVariant(lineId: string, merchandiseId: string) {
   await ensureVariantAvailable(merchandiseId);
-  const cookieStore = await cookies();
+  const [cookieStore, country] = await Promise.all([cookies(), getCurrentRegion()]);
   const cartId = cookieStore.get(CART_COOKIE)?.value;
   if (!cartId) throw new Error("No active cart");
 
-  return updateCartLine(cartId, lineId, { merchandiseId });
+  return updateCartLine(cartId, lineId, { merchandiseId }, country);
 }
 
 export async function removeItem(lineId: string) {
-  const cookieStore = await cookies();
+  const [cookieStore, country] = await Promise.all([cookies(), getCurrentRegion()]);
   const cartId = cookieStore.get(CART_COOKIE)?.value;
   if (!cartId) throw new Error("No active cart");
 
-  const result =removeCartLine(cartId, lineId);
+  const result = removeCartLine(cartId, lineId, country);
   revalidatePath("/");
   return result;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { RegionLink } from "../regionLink";
 import { LogOut, Package, UserRound } from "lucide-react";
 import type { HeaderCustomer } from "@/lib/shopify/customer";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
@@ -31,7 +31,7 @@ export function AuthNav({ customer }: AuthNavProps) {
   if (!customer) {
     return (
       <div className="flex items-center gap-3">
-        <Link href="/api/auth/login">Account</Link>
+        <RegionLink href="/api/auth/login">Account</RegionLink>
       </div>
     );
   }
@@ -94,10 +94,10 @@ export function AuthNav({ customer }: AuthNavProps) {
               className="w-1/2 justify-start  px-2 h-full text-green-950 hover:bg-orange-50"
               onClick={() => setOpen(false)}
             >
-              <Link href="/account/profile" className="flex flex-col ">
+              <RegionLink href="/account/profile" className="flex flex-col ">
                 <UserRound className="size-8" strokeWidth={1.5}/>
                 Profile
-              </Link>
+              </RegionLink>
             </Button>
             <Button
               asChild
@@ -106,10 +106,10 @@ export function AuthNav({ customer }: AuthNavProps) {
               className="w-1/2 justify-start px-2 h-full text-green-950 hover:bg-orange-50"
               onClick={() => setOpen(false)}
             >
-              <Link href="/account/orders" className="flex flex-col">
+              <RegionLink href="/account/orders" className="flex flex-col">
                 <Package className="size-8"  strokeWidth={1.5}/>
                 Orders
-              </Link>
+              </RegionLink>
             </Button>
           </div>
 

@@ -7,7 +7,7 @@ import { formatPriceRange } from "@/lib/formatMoney";
 import { Product } from "@/lib/graphql/types/productByCollectionTypes";
 // import { ChevronLeft } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { RegionLink } from "@/components/regionLink";
 
 interface Props {
     items : Product[]
@@ -27,7 +27,7 @@ const NewListCarousel = ({items}: Props) => {
         {items?.map((product:Product)=>(
             <CarouselItem className="basis-1/2 sm:basis-1/3 md:basis-1/3 lg:basis-1/5 min-w-0 cursor-pointer border-none border-0 shadow-none"  key={product?.title}>
                <div className="p-0">
-             <Link href={`/product/${product?.handle}`}>
+             <RegionLink href={`/product/${product?.handle}`}>
                <Card className=' bg-transparent border-0 shadow-none ring-0 p-0'>
                    <CardContent className=' p-0 m-0  font-lora tracking-wide'>
                        <div className="relative aspect-3/4 w-full overflow-hidden">
@@ -42,7 +42,7 @@ const NewListCarousel = ({items}: Props) => {
                        <h5 className='text-green-800 '>{formatPriceRange(product?.priceRange, product?.price)}</h5>
                    </CardContent>
                </Card>
-             </Link>
+             </RegionLink>
                </div>
              </CarouselItem>
          ))}

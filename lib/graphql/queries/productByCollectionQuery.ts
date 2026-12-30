@@ -1,4 +1,5 @@
 import { shopifyFetch } from "@/lib/shopifyFetch";
+import { getCurrentRegion } from "@/lib/region";
 import { Product } from "../types/productByCollectionTypes";
 import { ShopifyProduct } from "../types/productTypes";
 import { unwrapEdges } from "@/lib/unwrapEdges";
@@ -53,7 +54,8 @@ const PRODUCT_FIELDS = `
 `
 
 const COLLECTION_QUERY = /* GraphQL */ `
-  query getCollectionProducts($handle: String!, $first: Int!, $after: String) {
+  query getCollectionProducts($handle: String!, $first: Int!, $after: String, $country: CountryCode)
+  @inContext(country: $country) {
     collection(handle: $handle) {
       products(first: $first, after: $after) {
         pageInfo {
@@ -75,6 +77,7 @@ async function fetchProductsByCollection(
   type?: string,
   first = 10
 ): Promise<Product[]> {
+  const country = await getCurrentRegion();
   const normalizedType = type?.trim().toLowerCase();
   const pageSize = normalizedType ? 30 : first;
   const matched: Product[] = [];
@@ -95,6 +98,7 @@ async function fetchProductsByCollection(
         handle,
         first: pageSize,
         after,
+        country,
       },
     });
 

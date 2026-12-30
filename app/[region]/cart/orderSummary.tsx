@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { CircleQuestionMark } from "lucide-react";
 import Link from "next/link";
+import { RegionLink } from "@/components/regionLink";
 
 interface OrderCost {
 totalAmount: { amount: string; currencyCode: string; }, 
@@ -95,7 +96,7 @@ e. We do not ship to PO Boxes, parcel lockers, private mailboxes, or military ba
 
 <div className="flex flex-col gap-1 mt-5">
     <Link href={checkoutUrl ? checkoutUrl : "#"}><Button className="w-full font-normal text-sm bg-red-950  text-white hover:bg-red-950/90 hover:text-white">checkout</Button></Link>
-    <Link href="/"><Button className=" font-normal text-sm bg-red-200 text-red-950 hover:bg-red-200/95 w-full">continue shopping</Button></Link>
+    <RegionLink href="/"><Button className=" font-normal text-sm bg-red-200 text-red-950 hover:bg-red-200/95 w-full">continue shopping</Button></RegionLink>
 </div>
 
 </div>

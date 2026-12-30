@@ -5,7 +5,7 @@ import { searchProducts } from '@/lib/graphql/queries/searchProductQuery';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { RegionLink } from '@/components/regionLink';
 import React from 'react'
 
 type Props = {
@@ -22,7 +22,7 @@ const page = async({searchParams}: Props) => {
        <div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5'>
         {
             products?.products?.map((product)=>(
-                <Link href={`/product/${product?.handle}`} key={product?.id}>
+                <RegionLink href={`/product/${product?.handle}`} key={product?.id}>
               <Card className=' bg-transparent border-0 shadow-none ring-0 p-0'>
                   <CardContent className=' p-0 m-0 '>
                       <div className="relative aspect-3/4 w-full overflow-hidden">
@@ -37,25 +37,25 @@ const page = async({searchParams}: Props) => {
                       <h5 className='text-green-800 font-semibold text-base'>{formatMoney(product?.price?.amount,product?.price?.currencyCode)}</h5>
                   </CardContent>
               </Card>
-            </Link>
+            </RegionLink>
             ))
         }
     </div>
     <div className='flex justify-center gap-3 items-center w-full '>
-     <Link
+     <RegionLink
     href={`/search?q=${encodeURIComponent(q??"")}&after=${encodeURIComponent(products?.endCursor??"")}`}
     className={cn("mt-6 inline-block underline",
       isFirstPage && "pointer-events-none opacity-50")}
   >
    <Button>Previous <ChevronLeft/></Button>
-  </Link>
-     <Link
+  </RegionLink>
+     <RegionLink
     href={`/search?q=${encodeURIComponent(q??"")}&after=${encodeURIComponent(products?.endCursor??"")}`}
     className={cn("mt-6 inline-block underline",
       !products?.hasNextPage && "pointer-events-none opacity-50")}
   >
     <Button><span>Next</span> <ChevronRight/></Button>
-  </Link>
+  </RegionLink>
     </div>
 
     </div>

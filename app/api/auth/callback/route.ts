@@ -6,6 +6,7 @@ import {
   saveCustomerTokens,
 } from "@/lib/shopify/cookies";
 import { decodeIdTokenClaims } from "@/lib/shopify/customer";
+import { parseRegion, REGION_COOKIE, regionToSlug } from "@/lib/regionConfig";
 import { NextRequest, NextResponse } from "next/server";
 
 
@@ -95,14 +96,18 @@ export async function GET(request: NextRequest) {
 
   await clearOAuthCookies();
 
-  // return NextResponse.redirect(new URL("/account", request.url));
+  const regionSlug = regionToSlug(
+    parseRegion(request.cookies.get(REGION_COOKIE)?.value)
+  );
+  const redirectPath = `/${regionSlug}`;
+
   const host = request.headers.get("x-forwarded-host");
-const proto = request.headers.get("x-forwarded-proto") ?? "https";
+  const proto = request.headers.get("x-forwarded-proto") ?? "https";
 
-if (host) {
-  return NextResponse.redirect(new URL("/", `${proto}://${host}`));
-}
+  if (host) {
+    return NextResponse.redirect(new URL(redirectPath, `${proto}://${host}`));
+  }
 
-// Fallback
-return NextResponse.redirect(new URL("/", process.env.APP_URL!));
+  // Fallback
+  return NextResponse.redirect(new URL(redirectPath, process.env.APP_URL!));
 }

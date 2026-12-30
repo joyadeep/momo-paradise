@@ -1,4 +1,5 @@
 import { shopifyFetch } from "@/lib/shopifyFetch";
+import { getCurrentRegion } from "@/lib/region";
 import { unwrapEdges } from "@/lib/unwrapEdges";
 import { ProductDetail, ShopifyProductDetail } from "../types/productDetailType";
 
@@ -21,9 +22,11 @@ function mapProductDetail(node: ShopifyProductDetail): ProductDetail {
 }
 
 export async function getProductByHandle(handle: string): Promise<ProductDetail | null> {
+  const country = await getCurrentRegion();
   const data = await shopifyFetch<{ productByHandle: ShopifyProductDetail | null }>({
     query: /* GraphQL */ `
-      query getProduct($handle: String!) {
+      query getProduct($handle: String!, $country: CountryCode)
+      @inContext(country: $country) {
         productByHandle(handle: $handle) {
           id
           title
@@ -77,7 +80,7 @@ export async function getProductByHandle(handle: string): Promise<ProductDetail 
         }
       }
     `,
-    variables: { handle },
+    variables: { handle, country },
   });
 
   if (!data.productByHandle) return null;

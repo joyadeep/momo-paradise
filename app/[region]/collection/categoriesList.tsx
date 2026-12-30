@@ -3,15 +3,17 @@
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CategorySummary } from '@/lib/graphql/types/collectionTypes'
+import { parseRegion, regionToSlug } from '@/lib/regionConfig'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 
 const ALL_CATEGORIES = "all";
 
 const CategoriesList = ({ collection }: { collection: CategorySummary[] }) => {
-  const params = useParams<{ handle?: string }>();
+  const params = useParams<{ region?: string; handle?: string }>();
   const router = useRouter();
   const searchParams = useSearchParams();
   const type = searchParams.get("type");
+  const regionSlug = regionToSlug(parseRegion(params.region));
 
   const slug = params.handle;
   const items = [
@@ -28,7 +30,7 @@ const CategoriesList = ({ collection }: { collection: CategorySummary[] }) => {
   const selectedValue = matchedCategory ?? ALL_CATEGORIES;
 
   const handleValueChange = (value: string) => {
-    const basePath = !value || value === ALL_CATEGORIES ? "/collection" : `/collection/${value}`;
+    const basePath = !value || value === ALL_CATEGORIES ? `/${regionSlug}/collection` : `/${regionSlug}/collection/${value}`;
     const query = type ? `?${new URLSearchParams({ type }).toString()}` : "";
     router.push(`${basePath}${query}`);
   };

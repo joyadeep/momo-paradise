@@ -1,4 +1,5 @@
 import { shopifyFetch } from "@/lib/shopifyFetch";
+import { getCurrentRegion } from "@/lib/region";
 import { SearchProduct } from "../types/searchProductTypes";
 
 
@@ -83,6 +84,7 @@ export async function searchProducts(
   startCursor: string | null;
 }> {
   const { first, after, last, before } = options;
+  const country = await getCurrentRegion();
 
   const data = await shopifyFetch<{
     search: {
@@ -96,7 +98,8 @@ export async function searchProducts(
     };
   }>({
     query: /* GraphQL */ `
-      query search($term: String!, $first: Int, $after: String, $last: Int, $before: String) {
+      query search($term: String!, $first: Int, $after: String, $last: Int, $before: String, $country: CountryCode)
+      @inContext(country: $country) {
         search(query: $term, first: $first, after: $after, last: $last, before: $before, types: [PRODUCT]) {
           edges {
             node {
@@ -129,6 +132,7 @@ export async function searchProducts(
       after: last ? undefined : (after && after.length > 0 ? after : undefined),
       last: last || undefined,
       before: last ? (before && before.length > 0 ? before : undefined) : undefined,
+      country,
     },
   });
 
@@ -152,6 +156,7 @@ export type PredictiveProduct = {
 
 export async function getPredictiveSearch(term: string): Promise<PredictiveProduct[]> {
   if (!term.trim()) return [];
+  const country = await getCurrentRegion();
 
   const data = await shopifyFetch<{
     predictiveSearch: {
@@ -165,7 +170,8 @@ export async function getPredictiveSearch(term: string): Promise<PredictiveProdu
     };
   }>({
     query: /* GraphQL */ `
-      query predictiveSearch($term: String!) {
+      query predictiveSearch($term: String!, $country: CountryCode)
+      @inContext(country: $country) {
         predictiveSearch(query: $term, types: [PRODUCT], limit: 6) {
           products {
             id
@@ -177,7 +183,7 @@ export async function getPredictiveSearch(term: string): Promise<PredictiveProdu
         }
       }
     `,
-    variables: { term },
+    variables: { term, country },
   });
 
   return data.predictiveSearch.products.map((p) => ({

@@ -1,4 +1,5 @@
 import { shopifyFetch } from "@/lib/shopifyFetch";
+import { getCurrentRegion } from "@/lib/region";
 import type { ShopifyProduct, Product } from "../types/productTypes";
 import { unwrapEdges } from "@/lib/unwrapEdges";
 
@@ -67,6 +68,7 @@ async function fetchProductsPage(
   first = 12,
   after?: string | null
 ): Promise<PaginatedProductsResult> {
+  const country = await getCurrentRegion();
   const data = await shopifyFetch<{
     products: {
       pageInfo: ProductsPageInfo;
@@ -74,7 +76,8 @@ async function fetchProductsPage(
     };
   }>({
     query: /* GraphQL */ `
-      query getProducts($first: Int!, $after: String, $query: String) {
+      query getProducts($first: Int!, $after: String, $query: String, $country: CountryCode)
+      @inContext(country: $country) {
         products(first: $first, after: $after, query: $query) {
           pageInfo {
             hasNextPage
@@ -88,6 +91,7 @@ async function fetchProductsPage(
       first,
       after: after ?? undefined,
       query,
+      country,
     },
   });
 

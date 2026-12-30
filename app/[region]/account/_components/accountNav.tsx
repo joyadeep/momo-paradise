@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { RegionLink } from "@/components/regionLink";
 import { usePathname } from "next/navigation";
+import { extractRegionFromPathname } from "@/lib/regionConfig";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -12,6 +13,7 @@ const navItems = [
 
 export function AccountNav() {
   const pathname = usePathname();
+  const restPathname = extractRegionFromPathname(pathname)?.restPathname ?? pathname;
 
   return (
     <nav
@@ -22,11 +24,11 @@ export function AccountNav() {
         {navItems.map((item) => {
           const isActive =
             item.href === "/account"
-              ? pathname === "/account"
-              : pathname.startsWith(item.href);
+              ? restPathname === "/account"
+              : restPathname.startsWith(item.href);
 
           return (
-            <Link
+            <RegionLink
               key={item.href}
               href={item.href}
               className={cn(
@@ -37,17 +39,18 @@ export function AccountNav() {
               )}
             >
               {item.label}
-            </Link>
+            </RegionLink>
           );
         })}
       </div>
 
-      <a
-        href="/api/auth/logout"
-        className="py-3 text-stone-500 transition-colors hover:text-[#842C3A]"
+      <button
+        type="button"
+        onClick={() => window.location.assign("/api/auth/logout")}
+        className="cursor-pointer py-3 text-stone-500 uppercase transition-colors hover:text-[#842C3A]"
       >
         Logout
-      </a>
+      </button>
     </nav>
   );
 }
