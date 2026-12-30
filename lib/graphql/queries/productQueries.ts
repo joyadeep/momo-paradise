@@ -30,6 +30,16 @@ const PRODUCT_FIELDS = /* GraphQL */ `
   }
 `;
 
+export type ProductsPageInfo = {
+  hasNextPage: boolean;
+  endCursor: string | null;
+};
+
+export type PaginatedProductsResult = {
+  products: Product[];
+  pageInfo: ProductsPageInfo;
+};
+
 function mapProduct(node: ShopifyProduct): Product {
   return {
     id: node.id,
@@ -46,30 +56,60 @@ function mapProduct(node: ShopifyProduct): Product {
   };
 }
 
-async function fetchProducts(query?: string, first = 10): Promise<Product[]> {
-  const data = await shopifyFetch<{ products: { edges: Array<{ node: ShopifyProduct }> } }>({
+function buildProductTypeQuery(type?: string): string | undefined {
+  const trimmedType = type?.trim();
+  const escapedType = trimmedType?.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return escapedType ? `product_type:"${escapedType}"` : undefined;
+}
+
+async function fetchProductsPage(
+  query?: string,
+  first = 12,
+  after?: string | null
+): Promise<PaginatedProductsResult> {
+  const data = await shopifyFetch<{
+    products: {
+      pageInfo: ProductsPageInfo;
+      edges: Array<{ node: ShopifyProduct }>;
+    };
+  }>({
     query: /* GraphQL */ `
-      query getProducts($first: Int!, $query: String) {
-        products(first: $first, query: $query) {
+      query getProducts($first: Int!, $after: String, $query: String) {
+        products(first: $first, after: $after, query: $query) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
           edges { node { ${PRODUCT_FIELDS} } }
         }
       }
     `,
-    variables: { first, query },
+    variables: {
+      first,
+      after: after ?? undefined,
+      query,
+    },
   });
 
-  return unwrapEdges(data.products).map(mapProduct);
+  return {
+    products: unwrapEdges(data.products).map(mapProduct),
+    pageInfo: data.products.pageInfo,
+  };
 }
 
-
-
-export function getAllProducts(type?: string) {
-  const trimmedType = type?.trim();
-  const escapedType = trimmedType?.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-  const query = escapedType ? `product_type:"${escapedType}"` : undefined;
-  return fetchProducts(query);
+export async function getAllProducts(type?: string): Promise<Product[]> {
+  const { products } = await fetchProductsPage(buildProductTypeQuery(type));
+  return products;
 }
 
-// export function getNewProducts() {
-//   return fetchProducts("tag:new");
-// }
+export function getAllProductsPage(options?: {
+  type?: string;
+  first?: number;
+  after?: string | null;
+}): Promise<PaginatedProductsResult> {
+  return fetchProductsPage(
+    buildProductTypeQuery(options?.type),
+    options?.first ?? 12,
+    options?.after
+  );
+}

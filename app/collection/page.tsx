@@ -1,4 +1,4 @@
-import { getAllProducts } from "@/lib/graphql/queries/productQueries";
+import { getAllProductsPage } from "@/lib/graphql/queries/productQueries";
 import ProductGrid from "./productGrid";
 
 type Props = {
@@ -8,9 +8,20 @@ type Props = {
 const page = async ({ searchParams }: Props) => {
   const { type } = await searchParams;
   const selectedType = Array.isArray(type) ? type[0] : type;
-  const products = await getAllProducts(selectedType);
+  const { products, pageInfo } = await getAllProductsPage({
+    type: selectedType,
+    first: 12,
+  });
 
-  return <ProductGrid products={products} selectedType={selectedType} />;
+  return (
+    <ProductGrid
+      key={selectedType ?? "all"}
+      products={products}
+      selectedType={selectedType}
+      initialPageInfo={pageInfo}
+      enableAutoPagination
+    />
+  );
 };
 
 export default page;
