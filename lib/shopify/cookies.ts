@@ -85,3 +85,25 @@ export async function clearOAuthCookies() {
   cookieStore.delete("shopify_oauth_state");
   cookieStore.delete("shopify_oauth_nonce");
 }
+
+export async function saveCustomerIdToken(idToken: string, maxAge = 60 * 60 * 24 * 30) {
+  const cookieStore = await cookies();
+  cookieStore.set("customer_id_token", idToken, {
+    ...cookieOptions,
+    maxAge,
+  });
+}
+
+export async function getCustomerIdToken(): Promise<string | undefined> {
+  const cookieStore = await cookies();
+  return cookieStore.get("customer_id_token")?.value;
+}
+
+export async function clearCustomerSessionCookies() {
+  const cookieStore = await cookies();
+
+  cookieStore.delete("customer_access_token");
+  cookieStore.delete("customer_refresh_token");
+  cookieStore.delete("customer_profile");
+  cookieStore.delete("customer_id_token");
+}

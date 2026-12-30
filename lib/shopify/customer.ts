@@ -8,6 +8,51 @@ export interface HeaderCustomer {
   image?: string | null;
 }
 
+export interface CustomerAddress {
+  id: string;
+  formatted: string[];
+  address1?: string | null;
+  address2?: string | null;
+  city?: string | null;
+  zoneCode?: string | null;
+  zip?: string | null;
+  country?: string | null;
+}
+
+export interface CustomerDetails extends HeaderCustomer {
+  firstName: string | null;
+  lastName: string | null;
+  displayName: string | null;
+  phoneNumber: string | null;
+  defaultAddress: CustomerAddress | null;
+  addresses: CustomerAddress[];
+}
+
+export interface CustomerOrderLineItem {
+  id: string;
+  title: string;
+  quantity: number;
+  variantTitle?: string | null;
+  totalPrice?: {
+    amount: string;
+    currencyCode: string;
+  } | null;
+}
+
+export interface CustomerOrder {
+  id: string;
+  name: string;
+  processedAt: string;
+  financialStatus: string;
+  fulfillmentStatus: string;
+  totalPrice: {
+    amount: string;
+    currencyCode: string;
+  };
+  statusPageUrl?: string | null;
+  lineItems: CustomerOrderLineItem[];
+}
+
 interface IdTokenClaims {
   name?: string;
   given_name?: string;
@@ -16,19 +61,37 @@ interface IdTokenClaims {
   email?: string;
 }
 
-interface ShopifyCustomerGraphQLResponse {
-  data?: {
-    customer?: {
-      id?: string;
-      firstName?: string | null;
-      lastName?: string | null;
-      displayName?: string | null;
-      emailAddress?: {
-        emailAddress?: string | null;
-      } | null;
-    } | null;
+interface ShopifyCustomerNode {
+  id?: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  displayName?: string | null;
+  emailAddress?: {
+    emailAddress?: string | null;
+  } | null;
+  phoneNumber?: {
+    phoneNumber?: string | null;
+  } | null;
+  defaultAddress?: CustomerAddress | null;
+  addresses?: {
+    nodes?: CustomerAddress[];
+  } | null;
+}
+
+interface ShopifyOrdersNode {
+  id: string;
+  name: string;
+  processedAt: string;
+  financialStatus: string;
+  fulfillmentStatus: string;
+  totalPrice: {
+    amount: string;
+    currencyCode: string;
   };
-  errors?: Array<{ message: string }>;
+  statusPageUrl?: string | null;
+  lineItems?: {
+    nodes?: CustomerOrderLineItem[];
+  } | null;
 }
 
 /**
@@ -64,7 +127,7 @@ export function decodeIdTokenClaims(idToken?: string): {
   }
 }
 
-async function getCustomerApiGraphqlEndpoint(): Promise<string | null> {
+export async function getCustomerApiGraphqlEndpoint(): Promise<string | null> {
   const domain = process.env.SHOPIFY_STORE_DOMAIN;
   if (!domain) return null;
 
@@ -81,9 +144,15 @@ async function getCustomerApiGraphqlEndpoint(): Promise<string | null> {
   }
 }
 
-async function fetchCustomerFromShopify(accessToken: string) {
+export async function customerAccountFetch<TData>(
+  accessToken: string,
+  query: string,
+  variables?: Record<string, unknown>
+): Promise<{ data: TData | null; error: string | null }> {
   const endpoint = await getCustomerApiGraphqlEndpoint();
-  if (!endpoint) return null;
+  if (!endpoint) {
+    return { data: null, error: "Customer API endpoint unavailable." };
+  }
 
   try {
     const res = await fetch(endpoint, {
@@ -92,32 +161,29 @@ async function fetchCustomerFromShopify(accessToken: string) {
         "Content-Type": "application/json",
         Authorization: accessToken,
       },
-      body: JSON.stringify({
-        query: `
-          query GetCustomerHeader {
-            customer {
-              id
-              firstName
-              lastName
-              displayName
-              emailAddress {
-                emailAddress
-              }
-            }
-          }
-        `,
-      }),
+      body: JSON.stringify({ query, variables }),
       cache: "no-store",
     });
 
-    if (!res.ok) return null;
+    if (!res.ok) {
+      return { data: null, error: `Request failed (${res.status}).` };
+    }
 
-    const json = (await res.json()) as ShopifyCustomerGraphQLResponse;
-    if (json.errors?.length) return null;
+    const json = (await res.json()) as {
+      data?: TData;
+      errors?: Array<{ message: string }>;
+    };
 
-    return json.data?.customer ?? null;
+    if (json.errors?.length) {
+      return {
+        data: json.data ?? null,
+        error: json.errors.map((e) => e.message).join(", "),
+      };
+    }
+
+    return { data: json.data ?? null, error: null };
   } catch {
-    return null;
+    return { data: null, error: "Unable to reach Shopify Customer API." };
   }
 }
 
@@ -137,11 +203,27 @@ export async function getCurrentCustomer(): Promise<HeaderCustomer | null> {
     return null;
   }
 
-  const [shopifyCustomer, profileCookie] = await Promise.all([
-    fetchCustomerFromShopify(accessToken),
+  const [{ data }, profileCookie] = await Promise.all([
+    customerAccountFetch<{ customer?: ShopifyCustomerNode | null }>(
+      accessToken,
+      `
+        query GetCustomerHeader {
+          customer {
+            id
+            firstName
+            lastName
+            displayName
+            emailAddress {
+              emailAddress
+            }
+          }
+        }
+      `
+    ),
     getCustomerProfile(),
   ]);
 
+  const shopifyCustomer = data?.customer ?? null;
   const fullName = [shopifyCustomer?.firstName, shopifyCustomer?.lastName]
     .filter(Boolean)
     .join(" ")
@@ -163,4 +245,151 @@ export async function getCurrentCustomer(): Promise<HeaderCustomer | null> {
     email,
     image: profileCookie?.image ?? null,
   };
+}
+
+export async function getCustomerDetails(): Promise<CustomerDetails | null> {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("customer_access_token")?.value;
+
+  if (!accessToken) {
+    return null;
+  }
+
+  const [{ data }, profileCookie] = await Promise.all([
+    customerAccountFetch<{ customer?: ShopifyCustomerNode | null }>(
+      accessToken,
+      `
+        query GetCustomerProfileDetails {
+          customer {
+            id
+            firstName
+            lastName
+            displayName
+            emailAddress {
+              emailAddress
+            }
+            phoneNumber {
+              phoneNumber
+            }
+            defaultAddress {
+              id
+              formatted
+              address1
+              address2
+              city
+              zoneCode
+              zip
+              country
+            }
+            addresses(first: 10) {
+              nodes {
+                id
+                formatted
+                address1
+                address2
+                city
+                zoneCode
+                zip
+                country
+              }
+            }
+          }
+        }
+      `
+    ),
+    getCustomerProfile(),
+  ]);
+
+  const shopifyCustomer = data?.customer ?? null;
+  const fullName = [shopifyCustomer?.firstName, shopifyCustomer?.lastName]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+
+  const email =
+    shopifyCustomer?.emailAddress?.emailAddress ?? profileCookie?.email ?? null;
+
+  const displayName = cleanDisplayName(shopifyCustomer?.displayName);
+  const name = fullName || displayName || profileCookie?.name || email || "Account";
+
+  return {
+    id: shopifyCustomer?.id,
+    name,
+    firstName: shopifyCustomer?.firstName ?? null,
+    lastName: shopifyCustomer?.lastName ?? null,
+    displayName,
+    email,
+    phoneNumber: shopifyCustomer?.phoneNumber?.phoneNumber ?? null,
+    image: profileCookie?.image ?? null,
+    defaultAddress: shopifyCustomer?.defaultAddress ?? null,
+    addresses: shopifyCustomer?.addresses?.nodes ?? [],
+  };
+}
+
+export async function getCustomerOrders(): Promise<{
+  orders: CustomerOrder[];
+  error: string | null;
+}> {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("customer_access_token")?.value;
+
+  if (!accessToken) {
+    return { orders: [], error: "Not authenticated." };
+  }
+
+  const { data, error } = await customerAccountFetch<{
+    customer?: {
+      orders?: {
+        nodes?: ShopifyOrdersNode[];
+      } | null;
+    } | null;
+  }>(
+    accessToken,
+    `
+      query GetCustomerOrders {
+        customer {
+          orders(first: 20, sortKey: PROCESSED_AT, reverse: true) {
+            nodes {
+              id
+              name
+              processedAt
+              financialStatus
+              fulfillmentStatus
+              statusPageUrl
+              totalPrice {
+                amount
+                currencyCode
+              }
+              lineItems(first: 20) {
+                nodes {
+                  id
+                  title
+                  quantity
+                  variantTitle
+                  totalPrice {
+                    amount
+                    currencyCode
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    `
+  );
+
+  const nodes = data?.customer?.orders?.nodes ?? [];
+  const orders: CustomerOrder[] = nodes.map((order) => ({
+    id: order.id,
+    name: order.name,
+    processedAt: order.processedAt,
+    financialStatus: order.financialStatus,
+    fulfillmentStatus: order.fulfillmentStatus,
+    statusPageUrl: order.statusPageUrl ?? null,
+    totalPrice: order.totalPrice,
+    lineItems: order.lineItems?.nodes ?? [],
+  }));
+
+  return { orders, error };
 }

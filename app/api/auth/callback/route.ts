@@ -1,6 +1,7 @@
 import {
   clearOAuthCookies,
   getOAuthCookies,
+  saveCustomerIdToken,
   saveCustomerProfile,
   saveCustomerTokens,
 } from "@/lib/shopify/cookies";
@@ -88,6 +89,9 @@ export async function GET(request: NextRequest) {
   if (profileClaims) {
     await saveCustomerProfile(profileClaims);
   }
+  if (tokens.id_token) {
+    await saveCustomerIdToken(tokens.id_token);
+  }
 
   await clearOAuthCookies();
 
@@ -96,9 +100,9 @@ export async function GET(request: NextRequest) {
 const proto = request.headers.get("x-forwarded-proto") ?? "https";
 
 if (host) {
-  return NextResponse.redirect(new URL("/account", `${proto}://${host}`));
+  return NextResponse.redirect(new URL("/", `${proto}://${host}`));
 }
 
 // Fallback
-return NextResponse.redirect(new URL("/account", process.env.APP_URL!));
+return NextResponse.redirect(new URL("/", process.env.APP_URL!));
 }
