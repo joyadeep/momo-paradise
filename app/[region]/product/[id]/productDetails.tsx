@@ -75,12 +75,9 @@ const ProductDetails = ({ data }: Props) => {
           size={selectedVariant?.title ?? ""}
           availableForSale={selectedVariant?.availableForSale ?? false}
         />
-        <p className='uppercase text-xs px-5 text-center w-fit pt-3 pb-6 font-roboto-mono'>
-          pay in 4 x $49.75 usd <br /> with klarna or afterpay
-        </p>
       </div>
       <div
-        className='text-justify text-sm font-lora'
+        className='text-justify text-sm font-lora pt-5'
         dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
       />
       <div className='flex items-center text-rose-300 gap-1'>
