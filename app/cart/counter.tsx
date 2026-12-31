@@ -16,7 +16,11 @@ const Counter = ({quantity,onRemove,onChange,disabled}:Props) => {
         onChange(quantity + 1)
     }
     const handleMinus = () => {
-        onChange(Math.max(quantity - 1, 0))
+        if (quantity <= 1) {
+            onRemove()
+            return
+        }
+        onChange(quantity - 1)
     }
 
   return (

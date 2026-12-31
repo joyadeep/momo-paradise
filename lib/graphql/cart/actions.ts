@@ -74,7 +74,7 @@ export async function updateQuantity(lineId: string, quantity: number) {
     revalidatePath("/");
     return removeCartLine(cartId, lineId, country);
   }
-  const result = updateCartLine(cartId, lineId, { quantity }, country);
+  const result = await updateCartLine(cartId, lineId, { quantity }, country);
   revalidatePath("/");
   return result;
 }

@@ -11,10 +11,11 @@ subtotalAmount: { amount: string; currencyCode: string; };
 interface Props {
   cost: OrderCost | undefined;
   checkoutUrl: string | undefined;
+  isSyncing?: boolean;
 }
 
 
-const OrderSummary = ({cost,checkoutUrl}:Props) => {
+const OrderSummary = ({cost,checkoutUrl,isSyncing}:Props) => {
   return (
     <div className="bg-[#fffaf6] min-w-72 w-full p-2 xl:p-8 l font-ibm-plex-mono static sm:sticky sm:top-0 sm:h-fit lg:static">
   <h3 className="flex items-center gap-3 tracking-wider text-[#7b2d2d] font-semibold">
@@ -94,7 +95,13 @@ e. We do not ship to PO Boxes, parcel lockers, private mailboxes, or military ba
   </div>
 
 <div className="flex flex-col gap-1 mt-5">
-    <Link href={checkoutUrl ? checkoutUrl : "#"}><Button className="w-full font-normal text-sm bg-red-950  text-white hover:bg-red-950/90 hover:text-white">checkout</Button></Link>
+    {isSyncing ? (
+      <Button disabled className="w-full font-normal text-sm bg-red-950 text-white opacity-70">
+        syncing cart...
+      </Button>
+    ) : (
+      <Link href={checkoutUrl ? checkoutUrl : "#"}><Button className="w-full font-normal text-sm bg-red-950  text-white hover:bg-red-950/90 hover:text-white">checkout</Button></Link>
+    )}
     <Link href="/"><Button className=" font-normal text-sm bg-red-200 text-red-950 hover:bg-red-200/95 w-full">continue shopping</Button></Link>
 </div>
 
