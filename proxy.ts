@@ -6,7 +6,6 @@ import {
   parseRegion,
   REGION_COOKIE,
   REGION_HEADER,
-  regionToSlug,
   type Region,
 } from "@/lib/regionConfig";
 
@@ -32,70 +31,38 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const extracted = extractRegionFromPathname(pathname);
 
-  if (extracted) {
-    const { region, slug, restPathname } = extracted;
-
-    // Normalize uppercase prefix (e.g. /FR/collection -> /fr/collection)
-    if (!pathname.startsWith(`/${slug}`)) {
-      const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname =
-        restPathname === "/" ? `/${slug}` : `/${slug}${restPathname}`;
-      const response = NextResponse.redirect(redirectUrl);
-      setRegionCookie(response, region);
-      return response;
-    }
-
-    // Protect /{region}/account/*
-    const isProtected = PROTECTED_PATHS.some((path) =>
-      restPathname.startsWith(path)
-    );
-    if (isProtected && !hasAuthSession(request)) {
-      const loginUrl = new URL("/api/auth/login", request.url);
-      const response = NextResponse.redirect(loginUrl);
-      setRegionCookie(response, region);
-      return response;
-    }
-
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set(REGION_HEADER, region);
-
-    const response = NextResponse.next({
-      request: { headers: requestHeaders },
-    });
-    setRegionCookie(response, region);
+  // Strip legacy /{region} prefix if someone visits an old URL
+  if (extracted && request.method === "GET") {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = extracted.restPathname;
+    const response = NextResponse.redirect(redirectUrl);
+    setRegionCookie(response, extracted.region);
     return response;
   }
 
-  // Unprefixed path: protect /account/* immediately before redirecting
+  // Protect /account/*
   const isProtected = PROTECTED_PATHS.some((path) => pathname.startsWith(path));
   if (isProtected && !hasAuthSession(request)) {
     return NextResponse.redirect(new URL("/api/auth/login", request.url));
   }
 
-  // Only redirect GET page requests to add region prefix
-  if (request.method !== "GET") {
-    return NextResponse.next();
-  }
-
   const cookieRegion = request.cookies.get(REGION_COOKIE)?.value;
-  const queryRegion = request.nextUrl.searchParams.get("region");
+  const hasValidCookie = isValidRegion(cookieRegion);
+  const targetRegion: Region = hasValidCookie
+    ? parseRegion(cookieRegion)
+    : detectRegionFromHeaders(request.headers);
 
-  let targetRegion: Region;
-  if (isValidRegion(queryRegion)) {
-    targetRegion = parseRegion(queryRegion);
-  } else if (isValidRegion(cookieRegion)) {
-    targetRegion = parseRegion(cookieRegion);
-  } else {
-    targetRegion = detectRegionFromHeaders(request.headers);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set(REGION_HEADER, targetRegion);
+
+  const response = NextResponse.next({
+    request: { headers: requestHeaders },
+  });
+
+  if (!hasValidCookie || cookieRegion !== targetRegion) {
+    setRegionCookie(response, targetRegion);
   }
 
-  const slug = regionToSlug(targetRegion);
-  const redirectUrl = request.nextUrl.clone();
-  redirectUrl.pathname = pathname === "/" ? `/${slug}` : `/${slug}${pathname}`;
-  redirectUrl.searchParams.delete("region");
-
-  const response = NextResponse.redirect(redirectUrl);
-  setRegionCookie(response, targetRegion);
   return response;
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { RegionLink } from "@/components/regionLink";
+import Link from 'next/link';
 import { usePathname } from "next/navigation";
 import { extractRegionFromPathname } from "@/lib/regionConfig";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ export function AccountNav() {
               : restPathname.startsWith(item.href);
 
           return (
-            <RegionLink
+            <Link
               key={item.href}
               href={item.href}
               className={cn(
@@ -39,7 +39,7 @@ export function AccountNav() {
               )}
             >
               {item.label}
-            </RegionLink>
+            </Link>
           );
         })}
       </div>

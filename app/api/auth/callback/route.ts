@@ -6,7 +6,6 @@ import {
   saveCustomerTokens,
 } from "@/lib/shopify/cookies";
 import { decodeIdTokenClaims } from "@/lib/shopify/customer";
-import { parseRegion, REGION_COOKIE, regionToSlug } from "@/lib/regionConfig";
 import { NextRequest, NextResponse } from "next/server";
 
 
@@ -96,10 +95,7 @@ export async function GET(request: NextRequest) {
 
   await clearOAuthCookies();
 
-  const regionSlug = regionToSlug(
-    parseRegion(request.cookies.get(REGION_COOKIE)?.value)
-  );
-  const redirectPath = `/${regionSlug}`;
+  const redirectPath = "/";
 
   const host = request.headers.get("x-forwarded-host");
   const proto = request.headers.get("x-forwarded-proto") ?? "https";

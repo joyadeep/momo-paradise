@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { ShoppingBag } from 'lucide-react'
-import { RegionLink } from '@/components/regionLink'
+import Link from 'next/link';
 
 const EmptyCart = () => {
   return (
@@ -12,7 +12,7 @@ const EmptyCart = () => {
          <p className='text-2xl font-bold'>Your Cart is Empty</p>
         <p className='text-gray-600'>You haven&apos;t added anything yet. Find your perfect fit!</p>
        </div>
-        <RegionLink href="/"><Button>start shopping</Button></RegionLink>
+        <Link href="/"><Button>start shopping</Button></Link>
     </div>
   )
 }

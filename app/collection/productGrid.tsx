@@ -9,7 +9,7 @@ import { formatPriceRange, type PriceRange } from "@/lib/formatMoney";
 import type { ProductsPageInfo } from "@/lib/graphql/queries/productQueries";
 import { ShoppingBag } from "lucide-react";
 import Image from "next/image";
-import { RegionLink } from "@/components/regionLink";
+import Link from 'next/link';
 import { loadMoreCollectionProducts } from "./actions";
 
 export type ProductCardItem = {
@@ -119,7 +119,7 @@ const ProductGrid = ({
           const priceLabel = formatPriceRange(product.priceRange, product.price);
 
           return (
-            <RegionLink href={`/product/${product.handle}`} key={product.id}>
+            <Link href={`/product/${product.handle}`} key={product.id}>
               <Card className="bg-transparent border-0 shadow-none ring-0 p-0">
                 <CardContent className="p-0 m-0">
                   <div className="relative aspect-3/4 w-full overflow-hidden rounded-lg">
@@ -137,7 +137,7 @@ const ProductGrid = ({
                   {priceLabel && <h5 className="text-green-800">{priceLabel}</h5>}
                 </CardContent>
               </Card>
-            </RegionLink>
+            </Link>
           );
         })}
 

@@ -3,13 +3,12 @@ import { Menu } from "lucide-react"
 import { Button } from "./ui/button"
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "./ui/sheet"
 import Image from "next/image"
-import { RegionLink } from "./regionLink"
+import Link from "next/link"
 import InstagramIcon from "./icons/instagramIcon"
 import TiktokIcon from "./icons/tiktokIcon"
 import PinterestIcon from "./icons/pinterestIcon"
 import MailIcon from "./icons/mailIcon"
 import { AuthNav } from "./header/auth-nav"
-import { RegionSelect } from "./header/region-select"
 import { HeaderCustomer } from "@/lib/shopify/customer"
 import { useState } from "react"
 import SearchBox from "./searchBox"
@@ -76,34 +75,33 @@ const HeaderClient = ({cart, customer}:HeaderProps) => {
                  <div className="flex flex-col  uppercase  gap-5 text-2xl font-cormorant-garamond font-stretch-expanded font-medium mt-5">
                     {links.map((link)=>(
                         <SheetClose asChild key={link.name}>
-                            <RegionLink href={link.link} >
+                            <Link href={link.link} >
                             <div className="flex gap-10 items-center">
                                 <span>{link.name}</span>
                                 <span><Image src={link.icon} alt={link.name} width={200} height={200} className="object-contain size-8" /></span>
                             </div>
                             
-                        </RegionLink>
+                        </Link>
                         </SheetClose>
                     ))}
                  </div>
                  <Image src="/images/sidebar/note.webp" alt="sidebar note" width={720} height={556} className=" w-36 md:w-44 h-auto object-contain mx-auto mt-auto" />
                  <div className="flex gap-5 mt-auto mb-10 justify-center">
-                                    <RegionLink href={""}><InstagramIcon className="size-8 " strokeWidth={9} /> </RegionLink>
-                                    <RegionLink href={""}> <TiktokIcon className="size-8" /> </RegionLink>
-                                    <RegionLink href={""}> <PinterestIcon className="size-8" /> </RegionLink>
-                                    <RegionLink href={""}><MailIcon className="size-8" /> </RegionLink> 
+                                    <Link href={""}><InstagramIcon className="size-8 " strokeWidth={9} /> </Link>
+                                    <Link href={""}> <TiktokIcon className="size-8" /> </Link>
+                                    <Link href={""}> <PinterestIcon className="size-8" /> </Link>
+                                    <Link href={""}><MailIcon className="size-8" /> </Link> 
                                  </div>
             </SheetContent>
         </Sheet>
         </div>
         <div className="flex md:flex-1 justify-center">
-            <RegionLink href="/"><Image src="/images/logo.webp" alt="momo paradise logo" width={2172} height={724} className="w-28 h-auto md:w-48 md:h-14  object-contain " /></RegionLink>
+            <Link href="/"><Image src="/images/logo.webp" alt="momo paradise logo" width={2172} height={724} className="w-28 h-auto md:w-48 md:h-14  object-contain " /></Link>
         </div>
         <div className="flex gap-3 items-center md:gap-7 2xl:gap-14 text-xs  md:text-sm font-roboto-mono justify-end  uppercase text-green-800 md:flex-1 ">
            <p onClick={()=> setIsSearchOpen(true)} className="cursor-pointer">search (0)</p>
-            <RegionSelect />
             <AuthNav customer={customer}/>
-            <RegionLink href="/cart" className="relative">cart ({cart?.totalQuantity ?? 0})</RegionLink>
+            <Link href="/cart" className="relative">cart ({cart?.totalQuantity ?? 0})</Link>
         </div>
          </div>
     </header>

@@ -12,7 +12,7 @@ import { fetchPredictiveSearch } from '@/lib/graphql/queries/searchAction'
 import {Controller} from "react-hook-form"
 import Image from 'next/image'
 import { formatMoney } from '@/lib/formatMoney'
-import { RegionLink } from './regionLink'
+import Link from 'next/link'
 import { Skeleton } from './ui/skeleton'
 import { cn } from '@/lib/utils'
 
@@ -98,13 +98,13 @@ const SearchBox = ({closeSearch}:Props) => {
         ))}
       </section>) : results.length === 0 ? <p className='text-center text-sm mt-3'>{form.getValues("search") ? "No results found" : "Start typing to search"}</p> : <section className=' w-full lg:w-lg mx-auto h-full max-h-96 overflow-y-auto flex flex-col gap-5 py-3'>
         {results?.map((result) => (
-          <RegionLink href={`/product/${result.handle}`} onClick={closeSearch} key={result.id} className='flex items-center gap-2'>
+          <Link href={`/product/${result.handle}`} onClick={closeSearch} key={result.id} className='flex items-center gap-2'>
             <Image src={result.image?.url ?? ""} alt={result.image?.altText ?? result.image?.url ?? ""} width={50} height={50} />
             <div>
               <p className='text-sm'>{result.title}</p>
               <p className='text-sm font-bold'>{formatMoney(result.price?.amount, result.price?.currencyCode)}</p>
             </div>
-          </RegionLink>
+          </Link>
         ))}
       </section>
       }

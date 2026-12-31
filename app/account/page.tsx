@@ -1,4 +1,4 @@
-import { RegionLink } from "@/components/regionLink";
+import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -67,7 +67,7 @@ export default async function AccountPage() {
             size="sm"
             className="border-[#842C3A]/40 text-[#842C3A] hover:bg-[#842C3A] hover:text-[#fffaf6]"
           >
-            <RegionLink href="/account/profile">Manage Profile</RegionLink>
+            <Link href="/account/profile">Manage Profile</Link>
           </Button>
         </CardFooter>
       </Card>
@@ -127,7 +127,7 @@ export default async function AccountPage() {
             size="sm"
             className="border-[#842C3A]/40 text-[#842C3A] hover:bg-[#842C3A] hover:text-[#fffaf6]"
           >
-            <RegionLink href="/account/orders">View All Orders</RegionLink>
+            <Link href="/account/orders">View All Orders</Link>
           </Button>
         </CardFooter>
       </Card>

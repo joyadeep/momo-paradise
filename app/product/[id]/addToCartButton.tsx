@@ -1,6 +1,6 @@
 "use client";
 
-import { ShowAddedProduct } from "@/app/[region]/_components/showAddedProduct";
+import { ShowAddedProduct } from "@/app/_components/showAddedProduct";
 import { Button } from "@/components/ui/button";
 import { addItemToCart } from "@/lib/graphql/cart/actions";
 import { ProductDetail } from "@/lib/graphql/types/productDetailType";

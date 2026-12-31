@@ -18,12 +18,8 @@ export function parseRegion(value?: string | null): Region {
   return DEFAULT_REGION;
 }
 
-export function regionToSlug(region: Region): string {
-  return region.toLowerCase();
-}
-
 /**
- * Extracts the region from a pathname starting with `/fr` or `/np`.
+ * Extracts the region from a legacy pathname starting with `/fr` or `/np`.
  * Returns `null` if no valid region prefix is present.
  */
 export function extractRegionFromPathname(pathname: string): {
@@ -41,25 +37,6 @@ export function extractRegionFromPathname(pathname: string): {
     slug,
     restPathname,
   };
-}
-
-/**
- * Prefixes an internal href with `/{region}` (e.g. `/collection` -> `/fr/collection`).
- * Leaves external URLs, hash links, `/api/*`, and already-prefixed paths unchanged.
- */
-export function withRegionPath(href: string, region: Region): string {
-  if (!href || !href.startsWith("/")) return href;
-  if (href.startsWith("//") || href.startsWith("/api/") || href === "/api") {
-    return href;
-  }
-  if (extractRegionFromPathname(href)) {
-    return href;
-  }
-
-  const slug = regionToSlug(region);
-  if (href === "/") return `/${slug}`;
-  if (href.startsWith("/?")) return `/${slug}${href.slice(1)}`;
-  return `/${slug}${href}`;
 }
 
 /**

@@ -1,4 +1,4 @@
-import { RegionLink } from "@/components/regionLink";
+import Link from 'next/link';
 import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,7 +48,7 @@ export default async function AccountOrdersPage() {
               asChild
               className="bg-[#842C3A] text-[#fffaf6] hover:bg-[#7b2d2d]"
             >
-              <RegionLink href="/collection">Start Shopping</RegionLink>
+              <Link href="/collection">Start Shopping</Link>
             </Button>
           </div>
         ) : (

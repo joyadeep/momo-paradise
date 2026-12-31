@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { RegionLink } from "@/components/regionLink";
+import Link from 'next/link';
 import { ProductDetail } from '@/lib/graphql/types/productDetailType'
 import { Card, CardContent } from "@/components/ui/card";
 import { X } from "lucide-react";
@@ -34,7 +34,7 @@ export function ShowAddedProduct({ product, open = false, size, variantId, setOp
             {displayPrice && (
               <p className="font-semibold flex-1">{`${displayPrice.currencyCode} ${displayPrice.amount}`}</p>
             )}
-            <RegionLink href="/cart"><Button className="bg-[#F0CCC6] hover:bg-[#F0CCC6] w-full font-roboto-mono text-[#776A6B]">Go to Cart</Button></RegionLink>
+            <Link href="/cart"><Button className="bg-[#F0CCC6] hover:bg-[#F0CCC6] w-full font-roboto-mono text-[#776A6B]">Go to Cart</Button></Link>
           </div>
         </div>
       </CardContent>
