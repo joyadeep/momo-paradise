@@ -9,6 +9,7 @@ import TiktokIcon from "./icons/tiktokIcon"
 import PinterestIcon from "./icons/pinterestIcon"
 import MailIcon from "./icons/mailIcon"
 import { AuthNav } from "./header/auth-nav"
+import { RegionSelect } from "./header/region-select"
 import { HeaderCustomer } from "@/lib/shopify/customer"
 import { useState } from "react"
 import SearchBox from "./searchBox"
@@ -100,6 +101,7 @@ const HeaderClient = ({cart, customer}:HeaderProps) => {
         </div>
         <div className="flex gap-3 items-center md:gap-7 2xl:gap-14 text-xs  md:text-sm font-roboto-mono justify-end  uppercase text-green-800 md:flex-1 ">
            <p onClick={()=> setIsSearchOpen(true)} className="cursor-pointer">search (0)</p>
+            <RegionSelect />
             <AuthNav customer={customer}/>
             <RegionLink href="/cart" className="relative">cart ({cart?.totalQuantity ?? 0})</RegionLink>
         </div>
