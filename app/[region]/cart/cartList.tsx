@@ -2,11 +2,11 @@
 import Image from 'next/image'
 import React, { useTransition } from 'react'
 import Counter from './counter'
-import { Cart } from '@/lib/graphql/cart/types'
+import { Cart, CartLine } from '@/lib/graphql/cart/types'
 import { removeItem, updateQuantity, updateVariant } from '@/lib/graphql/cart/actions'
 import { Card, CardContent } from '@/components/ui/card'
 import { SizeSelect } from './sizeSelect'
-import { formatMoney } from '@/lib/formatMoney'
+// import { formatMoney } from '@/lib/formatMoney'
 import { useRouter } from 'next/navigation'
 
 interface Props {
@@ -36,6 +36,10 @@ const CartList = ({products,setCart}:Props) => {
       setCart(updatedCart);
     });
   };
+  const hasSizeOption = (line: CartLine) =>
+    line.merchandise.product.variants.edges.some((e) =>
+      e.node.selectedOptions.some((opt) => opt.name === 'Size')
+    );
   const handleRoute = (handle:string) =>{
     router.push(`/product/${handle}`);
   }
@@ -49,13 +53,15 @@ const CartList = ({products,setCart}:Props) => {
                 products?.lines?.map((product)=>(
                     <Card key={product.id} className='p-0 w-full rounded-xl' onClick={()=>handleRoute(product.merchandise.product.handle)}>
                         <CardContent className='p-2 flex gap-2'>
-                             <Image src={product.merchandise.image?.url ?? ""} alt={product.merchandise.image?.altText ?? product.merchandise.image?.url ?? ""} width={100} height={100} className='w-28 object-contain rounded-md' />
+                             <Image src={product.merchandise.image?.url ?? ""} alt={product.merchandise.image?.altText ?? product.merchandise.image?.url ?? ""} width={100} height={100} className='w-28 h-28 shrink-0 object-contain rounded-md' />
                              <div className='flex flex-col gap-2'>
                                 <p className='text-sm line-clamp-2 text-ellipsis'>{product.merchandise.product.title}</p>
-                                <div className='flex justify-between items-center'>
-                                    <div className='font-bold' ><div onClick={(e)=>{e.stopPropagation()}}>
-                                        <SizeSelect line={product} disabled={isPending} onSizeChange={(newId)=> handleSizeChange(product.id,newId) } /></div></div>
-                                </div>
+                                {hasSizeOption(product) && (
+                                    <div className='flex justify-between items-center'>
+                                        <div className='font-bold' ><div onClick={(e)=>{e.stopPropagation()}}>
+                                            <SizeSelect line={product} disabled={isPending} onSizeChange={(newId)=> handleSizeChange(product.id,newId) } /></div></div>
+                                    </div>
+                                )}
                                <div className='flex justify-between'>
                                 <p className='font-bold mt-1'>{product.merchandise.price.currencyCode} {(Number(product.merchandise.price.amount) * product.quantity).toFixed(1)}</p>
                                  <Counter
@@ -93,11 +99,13 @@ const CartList = ({products,setCart}:Props) => {
                         products?.lines?.map((product)=>(
                             <tr key={product.id} onClick={()=>handleRoute(product.merchandise.product.handle)} className='cursor-pointer'>
                         <td className='flex items-center py-3 gap-3'>
-                            <Image src={product.merchandise.image?.url ?? ""} alt={product.merchandise.image?.altText ?? product.merchandise.image?.url ?? ""} width={100} height={100} className='w-28 object-contain' />
+                            <Image src={product.merchandise.image?.url ?? ""} alt={product.merchandise.image?.altText ?? product.merchandise.image?.url ?? ""} width={100} height={100} className='w-28 h-28 shrink-0 object-contain' />
                             <div>
                                 <p>{product.merchandise.product.title}</p>
-                                <div className='mt-3 flex items-center gap-2'>Size : <div onClick={(e)=>{e.stopPropagation()}}>
-                                    <SizeSelect line={product} disabled={isPending} onSizeChange={(newId)=> handleSizeChange(product.id,newId) } /></div></div>
+                                {hasSizeOption(product) && (
+                                    <div className='mt-3 flex items-center gap-2'>Size : <div onClick={(e)=>{e.stopPropagation()}}>
+                                        <SizeSelect line={product} disabled={isPending} onSizeChange={(newId)=> handleSizeChange(product.id,newId) } /></div></div>
+                                )}
                                 
                                
                             </div>
